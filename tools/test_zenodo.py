@@ -121,6 +121,10 @@ class ZenodoTests(unittest.TestCase):
         self.assertEqual(stdout, "")
         self.assertEqual(self.opener.calls, [])
 
+    def test_license_alias_and_mismatch_values(self):
+        self.assertEqual(zenodo.license_key("cc0-1.0"), zenodo.license_key({"id": "cc-zero"}))
+        self.assertNotEqual(zenodo.license_key("mit"), zenodo.license_key("cc-zero"))
+
     def test_inspect_is_read_only(self):
         code, stdout, stderr = self.invoke("--inspect", "123")
         self.assertEqual(code, 0, stderr)

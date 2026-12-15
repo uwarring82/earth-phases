@@ -167,8 +167,18 @@ class API:
         raise Failure(6, f"HTTP {status}" + (" " + " ".join(fields) if fields else ""))
 
 
+# Zenodo stores CC0 1.0 under its own id (sandbox record 661265 returned {"id": "cc-zero"}
+# for the submitted "cc0-1.0").
+LICENSE_ALIASES = {"cc0-1.0": "cc-zero"}
+
+
 def license_id(value):
     return value.get("id") if isinstance(value, dict) else value
+
+
+def license_key(value):
+    key = str(license_id(value)).lower()
+    return LICENSE_ALIASES.get(key, key)
 
 
 def verify_files(api, files, remote):
@@ -210,7 +220,7 @@ def verify_publication(api, record, metadata, reserved_doi):
         "state": record.get("state") == "done",
         "submitted": record.get("submitted") is True,
         "version": published.get("version") == metadata["version"],
-        "license": str(license_id(published.get("license"))).lower() == str(license_id(metadata["license"])).lower(),
+        "license": license_key(published.get("license")) == license_key(metadata["license"]),
         "creators": [c.get("name") for c in creators] == [c["name"] for c in given],
         "first creator orcid": bool(creators) and creators[0].get("orcid") == given[0].get("orcid"),
         # The sandbox reserves a 10.5281 DOI but registers 10.5072 (dry run 2026-12-15);
@@ -221,8 +231,13 @@ def verify_publication(api, record, metadata, reserved_doi):
     }
     api.emit("PUBLISHED")
     api.emit("doi: " + api.display(doi))
+    values = {"license": (license_id(metadata["license"]), license_id(published.get("license"))),
+              "version": (metadata["version"], published.get("version")),
+              "doi": (reserved_doi, doi)}
     for name, ok in checks.items():
         api.emit(name + (" OK" if ok else " MISMATCH"))
+        if not ok and name in values:
+            api.emit("  expected " + api.display(values[name][0]) + " got " + api.display(values[name][1]))
     return all(checks.values())
 
 
