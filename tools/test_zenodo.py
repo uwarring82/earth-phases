@@ -121,6 +121,12 @@ class ZenodoTests(unittest.TestCase):
         self.assertEqual(stdout, "")
         self.assertEqual(self.opener.calls, [])
 
+    def test_inspect_is_read_only(self):
+        code, stdout, stderr = self.invoke("--inspect", "123")
+        self.assertEqual(code, 0, stderr)
+        self.assertIn("license:", stdout)
+        self.assertTrue(all(method == "GET" for method, _, _ in self.opener.calls), self.opener.calls)
+
     def test_subfolder_names_are_refused_before_any_call(self):
         (self.directory / "print").mkdir()
         (self.directory / "print" / "y.pdf").write_bytes(b"nested")

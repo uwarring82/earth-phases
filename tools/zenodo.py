@@ -213,7 +213,11 @@ def verify_publication(api, record, metadata, reserved_doi):
         "license": str(license_id(published.get("license"))).lower() == str(license_id(metadata["license"])).lower(),
         "creators": [c.get("name") for c in creators] == [c["name"] for c in given],
         "first creator orcid": bool(creators) and creators[0].get("orcid") == given[0].get("orcid"),
-        "doi": bool(reserved_doi) and doi == reserved_doi,
+        # The sandbox reserves a 10.5281 DOI but registers 10.5072 (dry run 2026-12-15);
+        # there only the suffix is compared. zenodo.org compares the whole DOI.
+        "doi": bool(reserved_doi) and isinstance(doi, str)
+               and (doi == reserved_doi or (api.origin.endswith("sandbox.zenodo.org")
+                    and doi.split("/", 1)[-1] == reserved_doi.split("/", 1)[-1])),
     }
     api.emit("PUBLISHED")
     api.emit("doi: " + api.display(doi))
@@ -261,17 +265,49 @@ def run(args, api, metadata, files):
     return 0
 
 
+def inspect(api, deposition_id):
+    record = api.request("GET", "/api/deposit/depositions/" + deposition_id)
+    if not isinstance(record, dict):
+        raise Failure(6, "HTTP unknown message: invalid deposition response")
+    published = record.get("metadata") if isinstance(record.get("metadata"), dict) else {}
+    for label, value in (("state", record.get("state")), ("submitted", record.get("submitted")),
+                         ("doi", record.get("doi")), ("conceptdoi", record.get("conceptdoi")),
+                         ("prereserved doi", (published.get("prereserve_doi") or {}).get("doi")
+                          if isinstance(published.get("prereserve_doi"), dict) else None),
+                         ("version", published.get("version")), ("license", published.get("license")),
+                         ("upload_type", published.get("upload_type")),
+                         ("creators", published.get("creators")),
+                         ("related_identifiers", published.get("related_identifiers"))):
+        api.emit(label + ": " + api.display(json.dumps(value, ensure_ascii=False)))
+    files = api.request("GET", "/api/deposit/depositions/" + deposition_id + "/files")
+    for item in files if isinstance(files, list) else []:
+        if isinstance(item, dict):
+            api.emit("file: " + api.display(item.get("filename")) + " " + str(item.get("filesize"))
+                     + " " + api.display(item.get("checksum")))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", choices=("sandbox", "prod"), required=True)
-    parser.add_argument("--metadata", type=Path, required=True)
-    parser.add_argument("--files", type=Path, required=True)
+    parser.add_argument("--metadata", type=Path)
+    parser.add_argument("--files", type=Path)
+    parser.add_argument("--inspect", metavar="ID",
+                        help="read-only: print state, DOI, licence, version, creators and files of a deposition")
     parser.add_argument("--extra", type=Path, nargs="+", action="extend", default=[])
     parser.add_argument("--deposition")
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args(argv)
     api = None
     try:
+        if args.inspect is not None:
+            if not args.inspect.isascii() or not args.inspect.isdigit():
+                raise Failure(2, "Deposition ID must be numeric")
+            api = API("sandbox.zenodo.org" if args.host == "sandbox" else "zenodo.org",
+                      keychain_token("earth-phases-zenodo-" + args.host))
+            return inspect(api, args.inspect)
+        if args.metadata is None or args.files is None:
+            raise Failure(2, "--metadata and --files are required")
         if args.deposition is not None and (not args.deposition.isascii() or not args.deposition.isdigit()):
             raise Failure(2, "Deposition ID must be numeric")
         with args.metadata.open(encoding="utf-8") as stream:
