@@ -1,0 +1,26 @@
+{
+  "title": "Earth Phases 2027: Tranquility Base",
+  "upload_type": "dataset",
+  "description": "<p>A calendar of daily simulated views of Earth from the Apollo 11 landing site on the Moon (0.67416 N, 23.47314 E), 2027, with phase events, eclipse date flags, print plates, 4K frames and a comparison with NASA/JPL Horizons (DE441). Ephemerides come from Moon Twin at a pinned revision. Earth Phases is an independent outreach project with no affiliation to Bethge.</p><p>Licences by component: original numerical tables, metadata and derived residuals CC0-1.0; code and web scripts MIT; credited Earth texture maps CC-BY-4.0 (Solar System Scope, based on NASA imagery); JPL Horizons responses carry their original notices. See README.md and VALIDATION.md.</p>",
+  "creators": [
+    {
+      "name": "Warring, Ulrich",
+      "affiliation": "Physikalisches Institut, University of Freiburg, Germany"
+    }
+  ],
+  "license": "cc0-1.0",
+  "keywords": [
+    "Earth phases",
+    "Moon",
+    "Apollo 11",
+    "ephemerides",
+    "calendar",
+    "astronomy outreach"
+  ],
+  "related_identifiers": [
+    {"relation": "isSupplementTo", "identifier": "https://github.com/uwarring82/earth-phases", "scheme": "url"},
+    {"relation": "isDocumentedBy", "identifier": "https://uwarring82.github.io/earth-phases/", "scheme": "url"},
+    {"relation": "isDerivedFrom", "identifier": "https://github.com/uwarring82/moon-twin/tree/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9", "scheme": "url"}
+  ],
+  "language": "eng"
+}
