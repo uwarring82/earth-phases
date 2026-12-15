@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060a11">
+  <title>Live Earth · GOES satellite images | Earth Phases</title>
+  <meta name="description" content="See the latest GOES-East and GOES-West GeoColor satellite observations with UTC scan times and compare a Moon Twin simulation at that instant.">
+  <link rel="icon" href="assets/orbit.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="live.js"></script>
+</head>
+<body class="satellite">
+  <header>
+    <a class="home" href="./"><img src="assets/orbit.svg" width="44" alt="">Earth Phases</a>
+    <nav><a href="./">2027 calendar</a><a class="wide" href="history.html">Design history</a><a class="wide" href="sources.html">Sources</a></nav>
+  </header>
+  <main>
+    <figure>
+      <a id="raw" target="_blank" rel="noopener" aria-label="Open the full-resolution image">
+        <img id="image" alt="Latest GOES-East GeoColor full disk" hidden>
+      </a>
+      <div id="placeholder">Awaiting satellite image</div>
+      <figcaption>GeoColor &nbsp; / &nbsp; CIRA/NOAA</figcaption>
+    </figure>
+    <section>
+      <div class="kicker" id="feed">Satellite observation</div>
+      <h1>Live Earth</h1>
+      <div class="switch" role="group" aria-label="Satellite viewpoint">
+        <button data-goes="19" aria-pressed="true">GOES-East</button>
+        <button data-goes="18" aria-pressed="false">GOES-West</button>
+      </div>
+      <div aria-live="polite">
+        <h2 id="region">The Americas</h2>
+        <time id="scan"></time>
+        <p id="status">Requesting the latest NOAA image…</p>
+      </div>
+      <div class="actions">
+        <button id="refresh" class="primary">Refresh</button>
+        <a id="source" href="https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19" target="_blank" rel="noopener">View at NOAA ↗</a>
+      </div>
+      <p class="note">These images come from Earth orbit. GeoColor combines visible light by day with infrared imagery by night. City lights come from a fixed map. The page checks every ten minutes while open.</p>
+      <a id="compare" hidden target="_blank" rel="noopener">Simulate this instant from the Moon ↗</a>
+    </section>
+  </main>
+  <footer>
+    <p>GeoColor by <a href="https://www.star.nesdis.noaa.gov/GOES/fulldisk_band.php?band=GEOCOLOR&amp;sat=G19">CIRA/NOAA</a> · For outreach and education</p>
+    <a href="./">Return to the 2027 calendar</a>
+  </footer>
+</body>
+</html>

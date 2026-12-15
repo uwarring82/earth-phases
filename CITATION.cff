@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Cite the release and the underlying Moon Twin revision. Credit the Earth texture creators when reproducing images."
+type: software
+title: "Earth Phases 2027: Tranquility Base"
+authors:
+  - name: Earth Phases contributors
+version: 1.0.0
+date-released: 2026-12-15
+repository-code: "https://github.com/uwarring82/earth-phases"
+url: "https://uwarring82.github.io/earth-phases/"
+license: MIT
+keywords:
+  - Earth phases
+  - Moon
+  - Apollo 11
+  - ephemerides
+  - calendar
+  - astronomy outreach
+preferred-citation:
+  type: dataset
+  authors:
+    - name: Earth Phases contributors
+  title: "Daily simulated Earth views and phase times from Tranquility Base, 2027"
+  url: "https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0"
+  version: 1.0.0
+  year: 2026
+  license: CC0-1.0

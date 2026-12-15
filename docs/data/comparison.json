@@ -1,0 +1,20 @@
+{
+  "source": {
+    "version": "1.2",
+    "source": "NASA/JPL Horizons API"
+  },
+  "target": "Earth",
+  "observer": "Apollo 11 on Moon",
+  "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27399%27&CENTER=%27coord%40301%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%2723.47314%2C0.67416%2C0%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&QUANTITIES=%274%2C10%2C20%27&TIME_TYPE=%27UT%27&START_TIME=%272027-01-01+12%3A00%27&STOP_TIME=%272027-12-31+12%3A00%27&STEP_SIZE=%271+d%27&ANG_FORMAT=%27DEG%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&APPARENT=%27AIRLESS%27&RANGE_UNITS=%27KM%27",
+  "reference": "Earth (399)                     {source: DE441}",
+  "count": 365,
+  "comparison": "Absolute differences at 12 UTC each day in 2027",
+  "maximum": {
+    "azimuth_deg": 0.0071702,
+    "altitude_deg": 0.0027707,
+    "lit_percentage_points": 0.003043,
+    "distance_km": 51.74559
+  },
+  "horizons_sha256": "50e152cc634c187e2814d072453507924749a4824aa1544bbd82f2e2c4b1f91d",
+  "daily_json_sha256": "8364a6a82ce125953815a99582120695ece90ec22b578d4fb35f6f0af83ae6d8"
+}

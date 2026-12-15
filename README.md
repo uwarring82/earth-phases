@@ -1,0 +1,89 @@
+# Earth Phases 2027
+
+[Open the calendar](https://uwarring82.github.io/earth-phases/) · [Live Earth](https://uwarring82.github.io/earth-phases/live.html) · [Design history](https://uwarring82.github.io/earth-phases/history.html) · [Sources](https://uwarring82.github.io/earth-phases/sources.html) · [Download the release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0)
+
+What would a lunar calendar show if you kept it on the Moon? This outreach prototype uses [Moon Twin](https://github.com/uwarring82/moon-twin) to look back at Earth from the Apollo 11 landing site, one day at a time. Try [2 August](https://uwarring82.github.io/earth-phases/#2027-08-02) and [31 August](https://uwarring82.github.io/earth-phases/#2027-08-31). Both dates have a full Earth.
+
+[![January calendar with the view of Earth from Eagle on 1 January 2027](docs/assets/preview.png)](https://uwarring82.github.io/earth-phases/)
+
+## Editions
+
+| Edition | How to use it |
+| --- | --- |
+| [Interactive calendar](https://uwarring82.github.io/earth-phases/) | Choose a day, use arrow keys in the grid or jump by month. Copy the address to share the selected date. |
+| [Monthly wall calendar](https://uwarring82.github.io/earth-phases/print/earth-phases-2027-a3.pdf) | Twelve A3 portrait pages. Print on A3 or fit to A4, single-sided. |
+| [Year poster](https://uwarring82.github.io/earth-phases/print/earth-phases-2027-year-a2.pdf) | A2 portrait. Read down each month. Colored weekday abbreviations mark weekends. |
+| [4K portrait ZIP](https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/earth-phases-2027-4k.zip) · [Individual months](docs/frames/) | Twelve sRGB JPEGs at 2160 × 3840 for portrait displays such as The Frame. Use a 9:16 screen and fit the whole image. Portrait display and import options depend on the device. |
+| [Companion booklet](https://uwarring82.github.io/earth-phases/print/earth-phases-2027-guide.pdf) | Two A4 pages cover Bethge’s original, the observing site and references. |
+
+The lunar-gray QR codes and their clickable equivalents open [Moon Twin’s surface explorer](https://uwarring82.github.io/moon-twin/surface.html?time=2027-01-01T12:00:00Z&target=Earth). Each monthly code follows the large view, the poster uses 1 January and the interactive code follows the selected date. The guide uses the first sample on each page. Some readers may need support for light-on-dark codes. The explorer needs WebGL 2.
+
+## Live Earth
+
+[Live Earth](https://uwarring82.github.io/earth-phases/live.html) loads observed full-disk GeoColor imagery from [GOES-East](https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19) and [GOES-West](https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18). CIRA/NOAA provides the images. The browser checks the public ABI catalog for the newest dated 1808 px image every ten minutes while visible. UTC comes from the scan filename. If the last capture is over an hour old the page flags it. A refresh failure keeps the last successful image and timestamp for that satellite.
+
+[GeoColor](https://www.star.nesdis.noaa.gov/GOES/fulldisk_band.php?band=GEOCOLOR&sat=G19) combines approximate daytime color and nighttime infrared with static lights. This Earth-orbit view is separate from the 2027 calendar. Follow the link on a live image to simulate its instant in Moon Twin. The feed requires internet access and may be interrupted. The images remain on NOAA’s servers under their source terms.
+
+## Design credit
+
+The [Bethge Mondkalender](https://www.bethge.store/mondkalender-2027-phases-of-the-moon/509119/) inspired the daily sequence and changes of color. This independent calendar uses a lunar observing frame, orbital sight marks, rendered terrestrial maps and a Monday-first grid. No Bethge images, templates or logos are included. The [history](https://uwarring82.github.io/earth-phases/history.html) follows the 2017 anniversary edition, the [2026 Gmund Award](https://www.gmund.com/en_int/magazine/make-your-work-famous-the-winners-have-been-announced/) and the 2027 edition. No affiliation or endorsement is implied.
+
+## Method
+
+The [NASA lunar module coordinates](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html) are 0.67416° N, 23.47314° E. [Moon Twin at 475b3bd](https://github.com/uwarring82/moon-twin/blob/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9/explorer/ephemeris.mjs) places the observer on a 1737.4 km sphere. Its skyAt routine uses [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy) and evaluates Earth orientation at emission time. The assumed Earth radius is 6378.137 km. The projected local zenith points up in each picture. Earth’s north can point sideways.
+
+At **12:00 UTC** each day the [forecast](tools/forecast.mjs) records topocentric geometry. If the light vector points from Earth to the Sun and the positive camera z axis points to the observer, the illuminated fraction is (1 + light_z) / 2. The [renderer](tools/globes.py) samples equirectangular maps on an orthographic sphere. Disk sizes are normalized for comparison. Rotation and the direction of sunlight come from the simulation. The cloud and city-light maps are static. Color, brightness, atmospheric glow and the decorative stars are illustrative. No predicted weather, terrain occultation or eclipse shadow appears on the globe.
+
+The [event table](docs/data/events-2027.csv) uses solarAt to refine daily brackets of maxima (full), minima (new) and 50% crossings (first quarter when increasing, last when decreasing). Times are rounded to the nearest minute. The event names apply to the UTC day containing the event. The disk and percentage always refer to noon. Extrema need not reach exactly 0% or 100%. Lunar phases seen from Earth are approximately complementary. [USNO’s January dates](https://aa.usno.navy.mil/calculated/moon/phases?date=2026-08-12&format=p&nump=50&submit=Get+Data) provide a sanity check.
+
+We compared all 365 noon samples to [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/manual.html), DE441, with the same lunar coordinates. Maximum absolute differences were 0.003043 percentage points in illumination, 0.002771° in altitude, 0.007171° in azimuth and 51.75 km in range, rounded upward. This compares two computed models with different frames and apparent-position conventions. It does not establish observational errors or event-time accuracy. [Request and comparison](docs/data/comparison.json) · [Comparison script](tools/horizons.py)
+
+## Open data and citation
+
+Cite **Earth Phases contributors (2026). Earth Phases 2027, v1.0.0.** [Versioned release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0) · [CITATION.cff](CITATION.cff) · [Schema.org Dataset metadata](docs/data/metadata.jsonld) · [SHA-256 manifest](docs/SHA256SUMS). Include the [pinned Moon Twin revision](https://github.com/uwarring82/moon-twin/tree/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9) for scientific reuse.
+
+The release provides versioned HTTPS identifiers and open formats following the [FAIR principles](https://www.go-fair.org/fair-principles/). GitHub hosts the source, metadata and data. A long-term archive and DOI have not been registered.
+
+- Daily predictions are available in [CSV](docs/data/earth-2027.csv) and [JSON](docs/data/earth-2027.json).
+- Phase events are available in [CSV](docs/data/events-2027.csv) and [JSON](docs/data/events-2027.json).
+
+| Field | Meaning |
+| --- | --- |
+| utc | ISO 8601 UTC instant. Noon in daily records, event minute in the event file. |
+| phase | Event name or waxing/waning crescent/gibbous. Waxing means increasing illuminated area. |
+| fraction | Illuminated area fraction, 0 to 1, evaluated at the listed instant. |
+| altitude_deg, azimuth_deg | Earth’s center in degrees above the reference horizon and clockwise from local north. |
+| distance_km, diameter_deg | Observer-to-center range in km and apparent angular diameter in degrees. |
+| light, prime, pole | Unit vectors toward the Sun, the equator at Greenwich longitude and the north pole. JSON arrays and CSV suffixes x, y, z give image right, image up, toward Eagle. |
+
+## Run and rebuild
+
+Serve the checked-in site without a build step using `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open [localhost](http://127.0.0.1:8000/). The core calendar runs locally. External links require a connection.
+
+To regenerate the release from the project root, use Python 3.12, Node.js 22 or newer and Poppler with pdftoppm. The initial fetch uses the public repositories and map provider. Substitute `python tools/inputs.py --moon-twin /path/to/clone` to read Moon Twin from local Git objects. Module and map hashes are checked before use.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python tools/inputs.py
+node tools/forecast.mjs
+python tools/horizons.py
+python tools/globes.py
+python tools/codes.py
+python tools/plates.py
+python tools/guide.py
+python tools/check.py
+python tools/scan.py
+python tools/manifest.py
+```
+
+The cache and screen ZIP are in `tmp/`. The comparison reuses `tmp/horizons.json` if present. A new Horizons request includes a new timestamp and may use updated model inputs. Font files ship locally. Compression, library versions and floating-point rounding can change output hashes on other systems. To check a fresh checkout without rebuilding, run `python tools/check.py` and `(cd docs && shasum -a 256 -c SHA256SUMS)`.
+
+## Reuse
+
+- Original calendar software is [MIT licensed](LICENSE). Numerical tables and dataset metadata are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- Original writing, layout, calendar plates and renders are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Earth Phases contributors and the texture authors. State any changes.
+- Map credit for reuse is **Solar System Scope / INOVE, Earth Day Map, Earth Clouds and Earth Night Map, based on NASA imagery, projected, composited and relit for Earth Phases 2027**. [Sources and license](https://www.solarsystemscope.com/textures/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Map hashes](tools/inputs.py)
+- [Chakra Petch](docs/assets/fonts/chakra-OFL.txt) and [Space Mono](docs/assets/fonts/space-OFL.txt) are from [Google Fonts](https://github.com/google/fonts) under SIL OFL 1.1.
+- Moon Twin is an external build input. Its original code is neither bundled nor relicensed. See [Moon Twin credits](https://uwarring82.github.io/moon-twin/docs/reuse.html). The comparison credits NASA/JPL Horizons. Third-party sources retain their respective terms.

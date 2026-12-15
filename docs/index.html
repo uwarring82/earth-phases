@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060a11">
+  <title>Earth Phases 2027 · Tranquility Base</title>
+  <meta name="description" content="Follow the phases of Earth from Apollo 11’s landing site on the Moon. A daily 2027 calendar with printable posters, portrait 4K images and open Moon Twin data.">
+  <link rel="icon" href="assets/orbit.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" type="application/ld+json" href="data/metadata.jsonld">
+  <link rel="preload" as="font" type="font/ttf" href="assets/fonts/ChakraPetch-Medium.ttf" crossorigin>
+  <script type="module" src="calendar.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 0v7m0 10v7M0 12h7m10 0h7"/><circle cx="12" cy="12" r="1"/></symbol>
+  </svg>
+  <header>
+    <h1><img src="assets/orbit.svg" width="48" height="48" alt="">Earth Phases <span>2027</span></h1>
+    <nav>
+      <a class="live-link" href="live.html">Live Earth</a>
+      <a class="wide" href="history.html">Design history</a>
+      <a class="wide" href="sources.html">Sources</a>
+      <button data-dialog="about">About</button>
+      <button data-dialog="downloads" class="primary"><svg><use href="#save"/></svg>Downloads</button>
+    </nav>
+  </header>
+  <noscript>Enable JavaScript to explore individual dates, or <a href="print/earth-phases-2027-a3.pdf">open all 12 months as a PDF</a>.</noscript>
+  <p id="error" hidden>Couldn’t load the forecasts. Please reload or <a href="print/earth-phases-2027-a3.pdf">open the print edition</a>.</p>
+  <main>
+    <section class="view" aria-label="View of Earth from the Moon">
+      <a id="location" target="_blank" rel="noopener" title="Visit this instant in Moon Twin"><svg><use href="#pin"/></svg> Apollo 11 · Tranquility Base <svg><use href="#open"/></svg></a>
+      <div class="scope">
+        <svg id="reticle" viewBox="-250 -250 500 500" aria-hidden="true">
+          <circle r="207" stroke="#30455b"/>
+          <circle r="228" stroke="#263445" stroke-dasharray="1 9"/>
+          <path id="ticks"/>
+          <path class="cross" d="M0-212v-24M0 212v24M212 0h24M-212 0h-24"/>
+        </svg>
+        <img id="globe" alt="" fetchpriority="high">
+      </div>
+      <div id="reading" aria-live="polite" aria-atomic="true">
+        <p id="date"></p>
+        <h2 id="phase"></h2>
+      </div>
+      <div class="day-step">
+        <button id="prev-day" aria-label="Previous day"><svg><use href="#back"/></svg></button>
+        <button id="next-day" aria-label="Next day"><svg><use href="#forward"/></svg></button>
+      </div>
+      <dl>
+        <div><dt>Illuminated</dt><dd id="lit"></dd></div>
+        <div><dt>Altitude</dt><dd id="alt"></dd></div>
+        <div><dt>Distance</dt><dd id="range"></dd></div>
+      </dl>
+    </section>
+    <section class="calendar" aria-label="2027 Earth phase calendar">
+      <div class="toolbar">
+        <h2><label><span id="month"></span> <span>2027</span><svg><use href="#down"/></svg>
+          <select aria-label="Choose a month" id="jump"></select>
+        </label></h2>
+        <div>
+          <button id="prev" aria-label="Previous month"><svg><use href="#back"/></svg></button>
+          <button id="next" aria-label="Next month"><svg><use href="#forward"/></svg></button>
+        </div>
+      </div>
+      <div class="week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div id="dates" role="group" aria-label="Select a day. Use arrow keys to move between dates."></div>
+      <section class="times">
+        <h3>Phase times <span>/ UTC</span></h3>
+        <div id="events"></div>
+      </section>
+    </section>
+  </main>
+  <footer>
+    <a id="explore" target="_blank" rel="noopener">
+      <img id="code" width="98" height="98" alt="Scan to open the selected instant in Moon Twin">
+      <span>Moon Twin explorer <svg><use href="#open"/></svg><small id="scan-date"></small></span>
+    </a>
+    <div><p>Simulated with <a href="https://github.com/uwarring82/moon-twin">Moon Twin</a> · Inspired by the <a href="https://www.bethge.store/mondkalender-2027-phases-of-the-moon/509119/">Bethge Mondkalender</a></p>
+    <p class="links"><button data-dialog="about">About</button><a href="history.html">Design history</a><a href="sources.html">Sources</a><a href="https://github.com/uwarring82/earth-phases">Code &amp; data <svg><use href="#open"/></svg></a></p></div>
+  </footer>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><button aria-label="Close"><svg><use href="#close"/></svg></button></form>
+    <h2 id="about-title">Earth from the Moon</h2>
+    <p>Stand beside Eagle at <a href="https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html">0.67416° N, 23.47314° E</a>. When we see a new Moon from Earth, an observer here sees a nearly full Earth.</p>
+    <p>Choose a day for the <strong>12:00 UTC</strong> view. The top of the image points toward the sky directly overhead at Tranquility Base. That’s why continents appear tilted. Select the site name to open the same instant in Moon Twin.</p>
+    <h3>Reading the calendar</h3>
+    <p>Phase times mark the brightest and darkest fractions of the disk and the two half-lit crossings. Selecting one shows that day’s noon view. Altitude is the angle above the local horizon. Distance runs to Earth’s center.</p>
+    <p>Moon Twin models the geometry. Clouds and city lights use fixed maps. Colors, stars and brightness are illustrative. The pictures omit eclipse shadows.</p>
+    <h3>Design &amp; credits</h3>
+    <p>The <a href="https://www.bethge.store/mondkalender-2027-phases-of-the-moon/509119/">Bethge Mondkalender</a> inspired the daily sequence and changing monthly colors. This is an independent design.</p>
+    <p>Earth maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope / INOVE</a>, based on NASA imagery, projected and relit under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Geometry by <a href="https://github.com/uwarring82/moon-twin">Moon Twin</a> with Astronomy Engine.</p>
+    <a href="history.html">Read the design history</a> · <a href="sources.html">Sources and method</a>
+  </dialog>
+  <dialog id="downloads" aria-labelledby="downloads-title">
+    <form method="dialog"><button aria-label="Close"><svg><use href="#close"/></svg></button></form>
+    <h2 id="downloads-title">Downloads</h2>
+    <h3>Print</h3>
+    <a class="item" href="print/earth-phases-2027-a3.pdf" download>Monthly calendar <small>12 pages · A3 PDF</small></a>
+    <a class="item" href="print/earth-phases-2027-year-a2.pdf" download>Year poster <small>1 page · A2 PDF</small></a>
+    <a class="item" href="print/earth-phases-2027-guide.pdf" download>History &amp; sources <small>2 pages · A4 PDF</small></a>
+    <h3>Portrait screens · 2160 × 3840</h3>
+    <a class="item" id="frame" download><span></span><small>4K JPG</small></a>
+    <a class="item" href="https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/earth-phases-2027-4k.zip">All 12 months <small>4K ZIP</small></a>
+    <h3>Open data</h3>
+    <a class="item" href="data/earth-2027.csv" download>Daily forecasts <small>365 rows · CSV</small></a>
+    <a class="item" href="data/events-2027.csv" download>Phase times <small>49 rows · CSV</small></a>
+    <a class="item" href="data/metadata.jsonld">Dataset metadata <small>JSON-LD</small></a>
+  </dialog>
+</body>
+</html>

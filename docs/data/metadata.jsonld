@@ -1,0 +1,35 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": "https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0#dataset",
+  "identifier": "https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0",
+  "url": "https://uwarring82.github.io/earth-phases/",
+  "name": "Daily simulated Earth views and phase times from Tranquility Base, 2027",
+  "description": "Moon Twin predictions at 12:00 UTC on 365 dates with illumination, altitude, azimuth, range, angular diameter and camera vectors. A second table lists 49 extrema and half-lit crossings to the nearest minute. Static texture maps are illustrative.",
+  "datePublished": "2026-12-15",
+  "version": "1.0.0",
+  "creator": {"@type": "Organization", "name": "Earth Phases contributors", "url": "https://github.com/uwarring82/earth-phases"},
+  "temporalCoverage": "2027-01-01/2027-12-31",
+  "spatialCoverage": {"@type": "Place", "name": "Moon, Tranquility Base, Apollo 11 lunar module", "description": "Lunar coordinates 0.67416 degrees north, 23.47314 degrees east. Reference radius 1737.4 km.", "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html"},
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "isAccessibleForFree": true,
+  "keywords": ["Earth phases", "Moon Twin", "Apollo 11", "Tranquility Base", "lunar sky", "ephemerides"],
+  "measurementTechnique": "Topocentric numerical simulation with Moon Twin skyAt and solarAt using Astronomy Engine 2.1.19.",
+  "isBasedOn": "https://github.com/uwarring82/moon-twin/tree/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9",
+  "subjectOf": "https://uwarring82.github.io/earth-phases/sources.html",
+  "variableMeasured": [
+    {"@type":"PropertyValue","name":"Illuminated fraction","unitText":"dimensionless","minValue":0,"maxValue":1},
+    {"@type":"PropertyValue","name":"Altitude","unitText":"degrees"},
+    {"@type":"PropertyValue","name":"Azimuth clockwise from north","unitText":"degrees"},
+    {"@type":"PropertyValue","name":"Observer to Earth center distance","unitText":"km"},
+    {"@type":"PropertyValue","name":"Angular diameter","unitText":"degrees"},
+    {"@type":"PropertyValue","name":"Sun, prime meridian and pole unit vectors in image coordinates","unitText":"dimensionless"},
+    {"@type":"PropertyValue","name":"Phase event time","unitText":"ISO 8601 UTC"}
+  ],
+  "distribution": [
+    {"@type":"DataDownload","name":"Daily forecast","encodingFormat":"text/csv","contentUrl":"https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/earth-2027.csv"},
+    {"@type":"DataDownload","name":"Daily forecast","encodingFormat":"application/json","contentUrl":"https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/earth-2027.json"},
+    {"@type":"DataDownload","name":"Phase events","encodingFormat":"text/csv","contentUrl":"https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/events-2027.csv"},
+    {"@type":"DataDownload","name":"Phase events","encodingFormat":"application/json","contentUrl":"https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/events-2027.json"}
+  ]
+}
