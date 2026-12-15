@@ -70,8 +70,25 @@ async function refresh() {
     if (controller!==request) return;
     if (current) { current.failed=true; status(); }
     else {
-      $('placeholder').textContent='Image unavailable';
-      $('status').textContent='NOAA could not be reached. Retry, switch satellites or open NOAA directly.';
+      // The fixed alias has no capture timestamp. Never infer one from retrieval.
+      const image=new Image();
+      image.referrerPolicy='no-referrer';
+      image.src=folder+'1808x1808.jpg';
+      try {
+        await image.decode();
+        if (controller!==request) return;
+        if (image.naturalWidth!==1808 || image.naturalHeight!==1808) throw Error('Invalid image');
+        image.id='image';
+        image.alt='GOES-'+id+' GeoColor, scan time unknown, CIRA/NOAA';
+        $('image').replaceWith(image);
+        $('raw').href=image.src;
+        $('placeholder').hidden=true;
+        $('status').textContent='Scan time unavailable. Image may be delayed.';
+      } catch {
+        if (controller!==request) return;
+        $('placeholder').textContent='Image unavailable';
+        $('status').textContent='Update failed. Retry or open NOAA directly.';
+      }
     }
   } finally {
     clearTimeout(timeout);

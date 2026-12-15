@@ -4,11 +4,10 @@ type: software
 title: "Earth Phases 2027: Tranquility Base"
 authors:
   - name: Earth Phases contributors
-version: 1.0.0
-date-released: 2026-12-15
+version: 1.1.0-rc.1
 repository-code: "https://github.com/uwarring82/earth-phases"
 url: "https://uwarring82.github.io/earth-phases/"
-license: MIT
+license: [MIT, CC0-1.0, CC-BY-4.0, OFL-1.1]
 keywords:
   - Earth phases
   - Moon
@@ -21,7 +20,7 @@ preferred-citation:
   authors:
     - name: Earth Phases contributors
   title: "Daily simulated Earth views and phase times from Tranquility Base, 2027"
-  url: "https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0"
-  version: 1.0.0
+  url: "https://github.com/uwarring82/earth-phases"
+  version: 1.1.0-rc.1
   year: 2026
   license: CC0-1.0

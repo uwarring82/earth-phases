@@ -1,20 +1,40 @@
 {
   "source": {
-    "version": "1.2",
-    "source": "NASA/JPL Horizons API"
+    "source": "NASA/JPL Horizons API",
+    "version": "1.2"
   },
   "target": "Earth",
   "observer": "Apollo 11 on Moon",
+  "geometric_query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27399%27&CENTER=%27coord%40301%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%2723.47314%2C0.67416%2C0%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27UT%27&START_TIME=%272027-01-01+12%3A00%27&STOP_TIME=%272027-12-31+12%3A00%27&STEP_SIZE=%271+d%27&CSV_FORMAT=%27YES%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%276%27&VEC_CORR=%27NONE%27",
+  "geometric_sha256": "19f243b1e95034d84386b9a14248a8a96f3cada9eb36654da1b94d7ac7a240d5",
   "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27399%27&CENTER=%27coord%40301%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%2723.47314%2C0.67416%2C0%27&MAKE_EPHEM=%27YES%27&OBJ_DATA=%27NO%27&EPHEM_TYPE=%27OBSERVER%27&QUANTITIES=%274%2C10%2C20%27&TIME_TYPE=%27UT%27&START_TIME=%272027-01-01+12%3A00%27&STOP_TIME=%272027-12-31+12%3A00%27&STEP_SIZE=%271+d%27&ANG_FORMAT=%27DEG%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27&APPARENT=%27AIRLESS%27&RANGE_UNITS=%27KM%27",
   "reference": "Earth (399)                     {source: DE441}",
   "count": 365,
-  "comparison": "Absolute differences at 12 UTC each day in 2027",
+  "comparison": "Noon UTC, Moon Twin minus Horizons. distance_km uses apparent range. geometry_minus_apparent_km is Horizons geometric minus apparent. Maximum is absolute.",
   "maximum": {
     "azimuth_deg": 0.0071702,
     "altitude_deg": 0.0027707,
     "lit_percentage_points": 0.003043,
+    "geometric_distance_km": 13.8264284,
+    "geometry_minus_apparent_km": 40.3349369,
     "distance_km": 51.74559
   },
-  "horizons_sha256": "50e152cc634c187e2814d072453507924749a4824aa1544bbd82f2e2c4b1f91d",
-  "daily_json_sha256": "8364a6a82ce125953815a99582120695ece90ec22b578d4fb35f6f0af83ae6d8"
+  "mean": {
+    "azimuth_deg": 0.001429782,
+    "altitude_deg": 0.000109118,
+    "lit_percentage_points": 1.6066e-05,
+    "geometric_distance_km": -10.566406021,
+    "geometry_minus_apparent_km": -0.390721047,
+    "distance_km": -10.957127068
+  },
+  "rms": {
+    "azimuth_deg": 0.002766841,
+    "altitude_deg": 0.001163514,
+    "lit_percentage_points": 0.001799897,
+    "geometric_distance_km": 10.626174555,
+    "geometry_minus_apparent_km": 26.942442789,
+    "distance_km": 28.954171132
+  },
+  "horizons_sha256": "2625effe4107126ecc751646ebbea3b70697935560d667c924959fe3443ab662",
+  "daily_json_sha256": "693269a16813674b1c748cedb14b728001e7df77aa9495dd3fe8fa9854bcf3dd"
 }

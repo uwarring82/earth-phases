@@ -15,7 +15,7 @@ PAGES = [
             ("2027   /   Phases of the Moon",
              "Bethge’s redesigned calendar pairs German and English text with daily lunar phases. The workshop uses two screen-printing passes per page. Bethge numbers each of the 888 copies. [3]"),
             ("Earth Phases   /   The view back",
-             "Bethge inspired the rhythm of one disk a day and a change of color each month. In this independent outreach prototype, the observer stands on the Moon. Sight marks frame Earth. Scan the code to look back at the same instant in Moon Twin.")
+             "Bethge inspired the rhythm of one disk a day and a change of color each month. This independent calendar looks back from the Moon. No affiliation or endorsement is implied.")
          ],
          refs=[
              ("RHEINexklusiv, Herbst 2016, p. 12, “Moon Phases”",
@@ -31,9 +31,9 @@ PAGES = [
              ("Which way is up?",
               "Look toward Earth from Eagle at 0.67416° N, 23.47314° E. The top of each disk points toward the local zenith. Earth’s north can point sideways. Moon Twin uses Astronomy Engine to compute the light, viewing direction and rotation at this site. [1, 2]"),
              ("One August, two full Earths",
-              "Earth reaches peak illumination on 2 and 31 August. Each image shows 12:00 UTC. The separate times mark maximum light, minimum light and the two half-lit crossings. Waxing means the lit area grows. A full Earth occurs close to a new Moon seen from Earth."),
+              "Earth peaks on 2 and 31 August. Disks show noon UTC. Times mark extrema and half-lit crossings. Eclipse dates on Earth include 6 and 20 February, 18 July, 2 and 17 August. The 2 August view omits the Moon’s shadow. [7]"),
              ("Checking the forecast",
-              "Across 365 noon views, our results differed from JPL Horizons by less than 0.0031 percentage points in illuminated area and 0.003° in altitude. These comparisons cover the geometry. The colors, fixed clouds, night lights and star field are illustrative. Eclipse shadows are omitted. [3, 4]"),
+              "Across 365 noons, differences from JPL Horizons stayed below 0.0031 percentage points in illumination, 0.003° in altitude and 0.0072° in azimuth. Clouds and lights are static. Eclipse flags do not predict visibility at Eagle. [3, 4]"),
              ("Images and reuse",
               "Solar System Scope / INOVE supplied the NASA-based day, night and cloud maps. We projected and relit them. Reuse the artwork under CC BY 4.0 with credit. The tables are CC0 and the calendar code is MIT. [5, 6]")
          ],
@@ -49,7 +49,8 @@ PAGES = [
              ("Solar System Scope, 8K Earth maps",
               "https://www.solarsystemscope.com/textures/"),
              ("Creative Commons Attribution 4.0 International",
-              "https://creativecommons.org/licenses/by/4.0/")])
+              "https://creativecommons.org/licenses/by/4.0/"),
+             ("NASA, Eclipses during 2027", "https://eclipse.gsfc.nasa.gov/OH/OH2027.html")])
 ]
 
 
@@ -104,9 +105,9 @@ def book_page(c,page,rows,number):
     for heading,text in page["items"]:
         plate.label(60,y,heading,29,plate.accent,"left","title")
         y+=38
-        for line in simpleSplit(text,"title",23,955):
-            plate.label(60,y,line,23,WHITE,"left","title")
-            y+=29
+        for line in simpleSplit(text,"title",22,955):
+            plate.label(60,y,line,22,WHITE,"left","title")
+            y+=27
         y+=21
     start=plate.h-138-29*len(page["refs"])
     if y-28>start-48:

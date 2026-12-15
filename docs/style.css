@@ -191,3 +191,8 @@ article li{margin:8px 0}
 .live-link,header h1,.links>*{white-space:nowrap}
 .links{flex-wrap:wrap;row-gap:6px}
 @media(max-width:365px){header h1{font-size:12px;gap:4px}header h1 img{width:24px}header nav{gap:8px;font-size:13px}.links{column-gap:13px}}
+
+#instant,#eclipses{color:var(--accent);font:13px/1.5 var(--display);margin-top:5px}
+#eclipses{white-space:pre-wrap;text-align:center}
+.day.eclipse:after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+@media(max-width:600px){#instant{font-size:11px}}

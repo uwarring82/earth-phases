@@ -1,13 +1,12 @@
 {
   "@context": "https://schema.org",
   "@type": "Dataset",
-  "@id": "https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0#dataset",
-  "identifier": "https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0",
+  "@id": "./metadata.jsonld#dataset",
+  "identifier": "earth-phases-2027-1.1.0-rc.1",
   "url": "https://uwarring82.github.io/earth-phases/",
   "name": "Daily simulated Earth views and phase times from Tranquility Base, 2027",
-  "description": "Moon Twin predictions at 12:00 UTC on 365 dates with illumination, altitude, azimuth, range, angular diameter and camera vectors. A second table lists 49 extrema and half-lit crossings to the nearest minute. Static texture maps are illustrative.",
-  "datePublished": "2026-12-15",
-  "version": "1.0.0",
+  "description": "Moon Twin predictions at 12:00 UTC on 365 dates with illumination, altitude, azimuth, range, angular diameter and camera vectors. A second table lists 49 extrema and half-lit crossings to the nearest minute. Daily event_utc gives the event minute when applicable. Both tables flag eclipse dates on Earth. Static texture maps are illustrative.",
+  "version": "1.1.0-rc.1",
   "creator": {"@type": "Organization", "name": "Earth Phases contributors", "url": "https://github.com/uwarring82/earth-phases"},
   "temporalCoverage": "2027-01-01/2027-12-31",
   "spatialCoverage": {"@type": "Place", "name": "Moon, Tranquility Base, Apollo 11 lunar module", "description": "Lunar coordinates 0.67416 degrees north, 23.47314 degrees east. Reference radius 1737.4 km.", "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html"},
@@ -27,9 +26,9 @@
     {"@type":"PropertyValue","name":"Phase event time","unitText":"ISO 8601 UTC"}
   ],
   "distribution": [
-    {"@type":"DataDownload","name":"Daily forecast","encodingFormat":"text/csv","contentUrl":"https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/earth-2027.csv"},
-    {"@type":"DataDownload","name":"Daily forecast","encodingFormat":"application/json","contentUrl":"https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/earth-2027.json"},
-    {"@type":"DataDownload","name":"Phase events","encodingFormat":"text/csv","contentUrl":"https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/events-2027.csv"},
-    {"@type":"DataDownload","name":"Phase events","encodingFormat":"application/json","contentUrl":"https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/events-2027.json"}
+    {"@type":"DataDownload","name":"Daily forecast","encodingFormat":"text/csv","contentUrl":"./earth-2027.csv"},
+    {"@type":"DataDownload","name":"Daily forecast","encodingFormat":"application/json","contentUrl":"./earth-2027.json"},
+    {"@type":"DataDownload","name":"Phase events","encodingFormat":"text/csv","contentUrl":"./events-2027.csv"},
+    {"@type":"DataDownload","name":"Phase events","encodingFormat":"application/json","contentUrl":"./events-2027.json"}
   ]
 }

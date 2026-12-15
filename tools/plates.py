@@ -38,7 +38,7 @@ def subset(records, month):
 
 
 def file(path, page):
-    c = Canvas(str(path), pagesize=page, pageCompression=1, invariant=True)
+    c = Canvas(str(path), pagesize=page, pageCompression=1, invariant=True, initialFontName="mono")
     c.setAuthor("Earth Phases contributors")
     c.setTitle(TITLE + " / Tranquility Base")
     c.setSubject("Apollo 11 landing site · Moon Twin simulations at 12:00 UTC")
@@ -186,10 +186,12 @@ class Plate:
                 x=60+(i+.5)*gap
                 mid=y+(j+.5)*step
                 self.disc(x,mid-15,d,days[n-1])
-                self.label(x,mid+d/2+10,str(n),23,self.accent if i>=5 else WHITE,"center","title")
+                self.label(x,mid+d/2+10,str(n)+("*" if days[n-1]["eclipse"] else ""),23,self.accent if i>=5 else WHITE,"center","title")
         y=self.h-219
         self.line(60,y,1020,y)
         self.label(60,y+33,"PHASE TIMES   /   UTC",14,DIM,"left","mono",1.25)
+        if any(e["eclipse"] for e in events):
+            self.label(312,y+33,"* ECLIPSE DATE ON EARTH / SHADOWS OMITTED",13,self.accent)
         spacing=831/len(events)
         self.label(895,y+33,"EXPLORE IN MOON TWIN",14,DIM,"right","mono",1)
         codes.draw(self,days[FEATURED[m-1]-1],922,y+14)
