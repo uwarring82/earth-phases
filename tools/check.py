@@ -11,7 +11,7 @@ import zipfile
 from PIL import Image
 from horizons import compare, wrap
 from pypdf import PdfReader
-from plates import DAYS, EVENTS, FEATURED, PRINT, subset, codes
+from plates import DAYS, EVENTS, FEATURED, PRINT, subset, codes, DOI, CONCEPT_DOI
 
 
 def compare_csv(stem, data):
@@ -109,12 +109,15 @@ for m in range(1,13):
     with Image.open(f"docs/frames/earth-2027-{m:02}.jpg") as im:
         assert im.size==(2160,3840) and im.info.get("icc_profile")
         im.verify()
-for stem,total in [("a3",12),("year-a2",1),("guide",2)]:
+for stem,total in [("a3",12),("year-a2",1),("year-a0",1),("guide",2)]:
     pdf=PdfReader(PRINT/f"earth-phases-2027-{stem}.pdf")
     assert len(pdf.pages)==total
     for i,page in enumerate(pdf.pages):
         content=page.extract_text()
-        assert "Bethge" in content and "INOVE" in content
+        assert "Bethge" in content and "INOVE" in content and "Giorgini" in content
+        uris={str(a.get_object()["/A"]["/URI"]) for a in page["/Annots"]}
+        for doi in (DOI,CONCEPT_DOI):
+            assert "https://doi.org/"+doi in content and "https://doi.org/"+doi in uris
         if Path("tmp/earth-phases-2027-4k.zip").exists():
             assert all("/Helvetica" != str(f.get_object()["/BaseFont"])
                        for f in page["/Resources"]["/Font"].get_object().values())

@@ -20,7 +20,7 @@ for month,row in enumerate(featured,1):
     check(f"docs/frames/earth-2027-{month:02}.jpg",row)
 print("Scanned 365 web codes and 12 4K images",flush=True)
 TMP.mkdir(exist_ok=True,parents=True)
-for name,rows in [("a3",featured),("year-a2",[DAYS[0]]),("guide",[DAYS[0],subset(DAYS,8)[1]])]:
+for name,rows in [("a3",featured),("year-a2",[DAYS[0]]),("year-a0",[DAYS[0]]),("guide",[DAYS[0],subset(DAYS,8)[1]])]:
     prefix=TMP/("scan-"+name)
     subprocess.run(["pdftoppm","-scale-to","2400","-gray",PRINT/f"earth-phases-2027-{name}.pdf",prefix],check=True)
     for n,row in enumerate(rows,1):
