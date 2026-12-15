@@ -2,7 +2,7 @@
 
 **[Ulrich Warring](https://uwarring82.github.io/me/)** · Physikalisches Institut, University of Freiburg, Germany
 
-**Candidate 1.1.0-rc.1** adds fields to both tables. [Validation and archive notes](VALIDATION.md) explain the two JPL range conventions. The links below still point to the public site and original release. Rebuilt A3 plates and 4K frames are review artifacts until release.
+**Version 1.1.0** adds fields to both tables. [Validation and archive notes](VALIDATION.md) explain the two JPL range conventions. The links below point to the public site and the original v1.0.0 release. The rebuilt A3 plates and 4K frames belong to the 1.1.0 archive deposit.
 
 [Open the calendar](https://uwarring82.github.io/earth-phases/) · [Live Earth](https://uwarring82.github.io/earth-phases/live.html) · [Design history](https://uwarring82.github.io/earth-phases/history.html) · [Sources](https://uwarring82.github.io/earth-phases/sources.html) · [Download the release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0)
 
