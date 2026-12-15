@@ -17,6 +17,7 @@ What would a lunar calendar show if you kept it on the Moon? This outreach proto
 | [Interactive calendar](https://uwarring82.github.io/earth-phases/) | Choose a day, use arrow keys in the grid or jump by month. Copy the address to share the selected date. |
 | [Monthly wall calendar](https://uwarring82.github.io/earth-phases/print/earth-phases-2027-a3.pdf) | Twelve A3 portrait pages. Print on A3 or fit to A4, single-sided. |
 | [Year poster](https://uwarring82.github.io/earth-phases/print/earth-phases-2027-year-a2.pdf) | A2 portrait. Read down each month. Colored weekday abbreviations mark weekends. |
+| [Large year poster](https://uwarring82.github.io/earth-phases/print/earth-phases-2027-year-a0.pdf) | A0 portrait with a 12 mm white border for roll printers without borderless printing. |
 | [4K portrait ZIP](https://github.com/uwarring82/earth-phases/releases/download/v1.0.0/earth-phases-2027-4k.zip) · [Individual months](docs/frames/) | Twelve sRGB JPEGs at 2160 × 3840 for portrait displays such as The Frame. Use a 9:16 screen and fit the whole image. Portrait display and import options depend on the device. |
 | [Companion booklet](https://uwarring82.github.io/earth-phases/print/earth-phases-2027-guide.pdf) | Two A4 pages cover Bethge’s original, the observing site and references. |
 
@@ -43,6 +44,8 @@ The [event table](docs/data/events-2027.csv) uses solarAt to refine daily bracke
 We compared all 365 noon samples to [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/manual.html), DE441, with the same lunar coordinates. Maximum absolute differences were 0.003043 percentage points in illumination, 0.002771° in altitude, 0.007171° in azimuth and 51.75 km in range, rounded upward. This compares two computed models with different frames and apparent-position conventions. It does not establish observational errors or event-time accuracy. [Request and comparison](docs/data/comparison.json) · [Comparison script](tools/horizons.py)
 
 ## Open data and citation
+
+Every print file carries a references block with the v1.1.0 DOI and the DOI for all versions. The current print files are newer than the v1.1.0 deposit and go into the next Zenodo version.
 
 For this edition cite **Warring, U. (2026). Earth Phases 2027: Tranquility Base, v1.1.0. Zenodo. [https://doi.org/10.5281/zenodo.25245420](https://doi.org/10.5281/zenodo.25245420)**. For the original edition cite **Earth Phases contributors (2026). Earth Phases 2027, v1.0.0.** [Versioned release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0). Candidate metadata is in [CITATION.cff](CITATION.cff) · [Schema.org Dataset metadata](docs/data/metadata.jsonld) · [SHA-256 manifest](docs/SHA256SUMS). Include the [pinned Moon Twin revision](https://github.com/uwarring82/moon-twin/tree/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9) for scientific reuse.
 

@@ -18,8 +18,8 @@ PAGES = [
              "Bethge inspired the rhythm of one disk a day and a change of color each month. This independent calendar looks back from the Moon. No affiliation or endorsement is implied.")
          ],
          refs=[
-             ("RHEINexklusiv, Herbst 2016, p. 12, “Moon Phases”",
-              "https://www.rheinexklusiv.de/wp-content/uploads/PDF/RHEINexklusiv_Magazin_Herbst_2016.pdf#page=12"),
+             ("RHEINexklusiv, Herbst 2016, p. 12, “Moon Phases” (archived copy)",
+              "https://web.archive.org/web/20240611023927/https://www.rheinexklusiv.de/wp-content/uploads/PDF/RHEINexklusiv_Magazin_Herbst_2016.pdf#page=12"),
              ("Gmund, 2026 award winners, Private category",
               "https://www.gmund.com/en_int/magazine/make-your-work-famous-the-winners-have-been-announced/"),
              ("Bethge, Mondkalender 2027 “Phases of the Moon”, item 509119",
@@ -101,15 +101,15 @@ def book_page(c,page,rows,number):
         plate.disc(x,355,142,row)
         plate.label(x,463,row["utc"][8:10]+(" JAN" if number==1 else " AUG"),17,DIM,"center")
     plate.line(60,500,1020,500)
-    y=557
+    y=540
     for heading,text in page["items"]:
         plate.label(60,y,heading,29,plate.accent,"left","title")
         y+=38
         for line in simpleSplit(text,"title",22,955):
             plate.label(60,y,line,22,WHITE,"left","title")
             y+=27
-        y+=21
-    start=plate.h-138-29*len(page["refs"])
+        y+=14
+    start=plate.h-138-plate.extra-29*len(page["refs"])
     if y-28>start-48:
         raise ValueError(f"Too much text: {y}, references at {start}")
     plate.label(60,start-37,"REFERENCES   /   SELECT TO OPEN",16,DIM,space=1.3)
@@ -117,8 +117,8 @@ def book_page(c,page,rows,number):
         y=start+29*i
         plate.label(60,y,f"[{i+1}]  "+label,18,WHITE,"left","title")
         c.linkURL(link,(60,plate.h-y-4,804,plate.h-y+19),relative=1)
-    codes.draw(plate,rows[0],919,plate.h-242)
-    plate.label(968,plate.h-119,"MOON TWIN",14,plate.accent,"center")
+    codes.draw(plate,rows[0],919,plate.h-242-plate.extra)
+    plate.label(968,plate.h-119-plate.extra,"MOON TWIN",14,plate.accent,"center")
     plate.footer()
     c.showPage()
 

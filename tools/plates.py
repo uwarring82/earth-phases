@@ -1,4 +1,5 @@
 """Compose vector calendar plates. Render portrait displays at their native ratio."""
+import argparse
 import calendar
 import io
 import json
@@ -10,7 +11,8 @@ import zipfile
 
 from PIL import Image, ImageCms
 from reportlab.lib.colors import HexColor
-from reportlab.lib.pagesizes import A3, A2
+from reportlab.lib.pagesizes import A3, A2, A0
+from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -25,6 +27,30 @@ WEB = "uwarring82.github.io/earth-phases"
 REPO = "https://github.com/uwarring82/earth-phases"
 PRINT = BASE / "print"
 TITLE = "Earth Phases 2027"
+# References printed on every print. A new Zenodo version changes only these three.
+VERSION = "v1.1.0"
+DOI = "10.5281/zenodo.25245420"
+CONCEPT_DOI = "10.5281/zenodo.25245419"
+TWIN = "github.com/uwarring82/moon-twin/tree/475b3bd"
+HORIZONS = "https://ssd.jpl.nasa.gov/horizons/"
+MAPS_PAGE = "solarsystemscope.com/textures/"
+LICENCE = "creativecommons.org/licenses/by/4.0/"
+# Each line is a list of (text, link or None) parts.
+REFERENCES = [
+    [(f"Cite the data: Warring, U. (2026). {TITLE}: Tranquility Base, {VERSION}. Zenodo. ",None),
+     (f"https://doi.org/{DOI}",f"https://doi.org/{DOI}")],
+    [("All versions: ",None),(f"https://doi.org/{CONCEPT_DOI}",f"https://doi.org/{CONCEPT_DOI}"),
+     ("   Sky model: Moon Twin, ",None),(TWIN,"https://"+TWIN+"dd06d4c5416c42562e6b0f6dd127fc92d9")],
+    [("Checked against: Giorgini, JD and JPL Solar System Dynamics Group, NASA/JPL Horizons On-Line Ephemeris System,",None)],
+    [(HORIZONS,HORIZONS),(", data retrieved 2026-DEC-15.",None)],
+    [("Earth maps: Solar System Scope / INOVE, ",None),(MAPS_PAGE,"https://www."+MAPS_PAGE),
+     (", based on NASA elevation and imagery data (Blue Marble),",None)],
+    [("CC BY 4.0, ",None),(LICENCE,"https://"+LICENCE),("; projected, composited and relit for Earth Phases.",None)],
+    [("Inspired by the Bethge Mondkalender. Independent work; no affiliation or endorsement is implied.",None)],
+]
+REF_SIZE, REF_STEP = 12, 16.5
+# Extra footer height that the references need over the short screen footer.
+REF_EXTRA = round(len(REFERENCES)*REF_STEP) - 30
 EVENTS = json.loads((BASE / "data/events-2027.json").read_text())
 ACCENT = ["8FF0DB","FFAB78","B9B0FF","93CDFC","F4CC78","FF9386",
           "A4E8FF","FFB779","BAECA4","E8A6FB","98BDFF","87EAD9"]
@@ -47,11 +73,19 @@ def file(path, page):
 
 class Plate:
     """All design coordinates start at the top left of a 1080-unit column."""
-    def __init__(self, c, size, month):
+    def __init__(self, c, size, month, refs=True, margin=0, thumb=160):
+        """margin: white unprinted border in points. thumb: pixels of the small discs."""
         self.c = c
         self.accent = ACCENT[month-1]
-        scale = size[0]/1080
-        self.h = size[1]/scale
+        self.refs = refs
+        self.extra = REF_EXTRA if refs else 0
+        self.thumb = thumb
+        if margin:
+            c.setFillColorRGB(1,1,1)
+            c.rect(0,0,*size, stroke=0, fill=1)
+            c.translate(margin, margin)
+        scale = (size[0]-2*margin)/1080
+        self.h = (size[1]-2*margin)/scale
         c.scale(scale, scale)
         c.setFillColor(HexColor("#"+NIGHT))
         c.rect(0,0,1080,self.h, stroke=0, fill=1)
@@ -85,7 +119,7 @@ class Plate:
         source = ASSETS/("earth/"+row["utc"][:10]+".webp")
         with Image.open(source) as image:
             if not hero:
-                px = 160 if d<33 else 246
+                px = self.thumb if d<33 else 246
                 image = image.resize((px,px), Image.Resampling.LANCZOS)
             data = io.BytesIO()
             image.save(data, format="JPEG", quality=93 if hero else 90, subsampling=0)
@@ -154,20 +188,30 @@ class Plate:
         self.label(1020,cy+59,f'{day["distance_km"]:,.0f} KM',15,DIM,"right")
 
     def footer(self):
-        y=self.h-92
+        y=self.h-92-self.extra
         self.line(60,y,1020,y)
         self.label(60,y+27,"MOON TWIN   /   12:00 UTC   /   ZENITH UP",14.5,WHITE)
         self.label(1020,y+27,WEB,14.5,self.accent,"right")
-        self.c.linkURL("https://"+WEB+"/",(635,50,1020,85),relative=1)
-        self.label(60,y+54,"Inspired by the Bethge Mondkalender. Earth maps by Solar System Scope / INOVE, relit under CC BY 4.0.",13,DIM)
-        self.c.linkURL("https://"+WEB+"/history.html",(60,25,373,53),relative=1)
-        self.c.linkURL("https://creativecommons.org/licenses/by/4.0/",(810,25,1020,53),relative=1)
+        self.c.linkURL("https://"+WEB+"/",(635,self.h-y-35,1020,self.h-y),relative=1)
+        if not self.refs:
+            self.label(60,y+54,"Inspired by the Bethge Mondkalender. Earth maps by Solar System Scope / INOVE, relit under CC BY 4.0.",13,DIM)
+            self.c.linkURL("https://"+WEB+"/history.html",(60,25,373,53),relative=1)
+            self.c.linkURL("https://"+LICENCE,(810,25,1020,53),relative=1)
+            return
+        for i,parts in enumerate(REFERENCES):
+            x, base = 60, y+52+i*REF_STEP
+            for value,link in parts:
+                w=pdfmetrics.stringWidth(value,"mono",REF_SIZE)
+                self.label(x,base,value,REF_SIZE,WHITE if i==0 else DIM)
+                if link:
+                    self.c.linkURL(link,(x,self.h-base-4,x+w,self.h-base+11),relative=1)
+                x+=w
 
     def month(self,m):
         days,events=subset(DAYS,m),subset(EVENTS,m)
         self.header(m)
         tall=self.h>1600
-        block = 810 if tall else 590
+        block = (810 if tall else 590) - (50 if self.refs else 0)
         self.sight(days[FEATURED[m-1]-1],m,128,block-26)
         self.label(58,block+55,calendar.month_name[m].upper(),80,WHITE,"left","title",2)
         self.label(1020,block+55,"2027",61,self.accent,"right","title",2)
@@ -178,7 +222,7 @@ class Plate:
             self.label(60+(i+.5)*gap,y,weekday.upper(),18,self.accent if i>=5 else DIM,"center","mono",2)
         y+=20
         weeks=calendar.monthcalendar(2027,m)
-        step=(self.h-242-y)/len(weeks)
+        step=(self.h-242-self.extra-y)/len(weeks)
         d=min(99 if tall else 83,step*.625)
         for j,week in enumerate(weeks):
             for i,n in enumerate(week):
@@ -187,7 +231,7 @@ class Plate:
                 mid=y+(j+.5)*step
                 self.disc(x,mid-15,d,days[n-1])
                 self.label(x,mid+d/2+10,str(n)+("*" if days[n-1]["eclipse"] else ""),23,self.accent if i>=5 else WHITE,"center","title")
-        y=self.h-219
+        y=self.h-219-self.extra
         self.line(60,y,1020,y)
         self.label(60,y+33,"PHASE TIMES   /   UTC",14,DIM,"left","mono",1.25)
         if any(e["eclipse"] for e in events):
@@ -213,7 +257,7 @@ class Plate:
         self.line(60,239,1020,239)
         left=113
         step=(1080-left*2)/12
-        h=(self.h-408)/31
+        h=(self.h-408-self.extra)/31
         for n in range(31):
             y=300+(n+.5)*h
             for x in (74,1006):
@@ -233,22 +277,31 @@ class Plate:
         self.c.showPage()
 
 
-def build():
+def build(screen_frames=True):
     PRINT.mkdir(exist_ok=True)
     TMP.mkdir(exist_ok=True,parents=True)
-    screens=BASE/"frames"
-    screens.mkdir(exist_ok=True)
     book=file(PRINT/"earth-phases-2027-a3.pdf",A3)
-    poster=file(PRINT/"earth-phases-2027-year-a2.pdf",A2)
-    display=file(TMP/"screens.pdf",(1080,1920))
     for m in range(1,13):
         Plate(book,A3,m).month(m)
-        Plate(display,(1080,1920),m).month(m)
     book.save()
-    display.save()
+    poster=file(PRINT/"earth-phases-2027-year-a2.pdf",A2)
     Plate(poster,A2,12).year()
     poster.save()
+    # A0 for a roll printer without borderless printing: 12 mm white border.
+    large=file(PRINT/"earth-phases-2027-year-a0.pdf",A0)
+    Plate(large,A0,12,margin=12*mm,thumb=246).year()
+    large.save()
+    if screen_frames:
+        frames()
 
+
+def frames():
+    screens=BASE/"frames"
+    screens.mkdir(exist_ok=True)
+    display=file(TMP/"screens.pdf",(1080,1920))
+    for m in range(1,13):
+        Plate(display,(1080,1920),m,refs=False).month(m)
+    display.save()
     subprocess.run(["pdftoppm","-r","144","-png",TMP/"screens.pdf",TMP/"portrait"],check=True)
     profile=ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
     with zipfile.ZipFile("tmp/earth-phases-2027-4k.zip","w") as archive:
@@ -263,4 +316,6 @@ def build():
 
 
 if __name__=="__main__":
-    build()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--print-only",action="store_true",help="Leave the screen frames and 4K ZIP unchanged.")
+    build(not parser.parse_args().print_only)
