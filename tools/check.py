@@ -9,6 +9,7 @@ from pathlib import Path
 import zipfile
 
 from PIL import Image
+from horizons import compare, wrap
 from pypdf import PdfReader
 from plates import DAYS, EVENTS, FEATURED, PRINT, subset, codes
 
@@ -29,6 +30,20 @@ def dot(a,b):
     return sum(x*y for x,y in zip(a,b,strict=True))
 
 
+with Image.open("docs/assets/preview.png") as preview:
+    assert preview.size == (1280, 1015)
+    # A second mint-green orbit logo below the masthead indicates a stacked capture.
+    logo = preview.crop((50, 15, 110, 75)).tobytes()
+    assert not any(preview.crop((50,y,110,y+60)).tobytes()==logo for y in range(90,956))
+    assert preview.crop((100, 200, 470, 560)).convert("L").getextrema()[1] > 180
+
+assert wrap(359.75)==-.25 and wrap(-359.75)==.25
+for path, content in compare().items():
+    assert (Path("docs/data")/path).read_bytes()==content.encode(), path
+eclipses=json.loads(Path("docs/data/eclipses-2027.json").read_text())["dates"]
+assert len(eclipses)==5
+events_by_day={e["utc"][:10]:e for e in EVENTS}
+assert len(events_by_day)==len(EVENTS) and eclipses.keys() <= events_by_day.keys()
 assert len(DAYS)==365 and len(EVENTS)==49
 compare_csv("earth",DAYS)
 compare_csv("events",EVENTS)
@@ -43,6 +58,9 @@ for n,row in enumerate(DAYS):
         assert isclose(dot(row[v],row[v]),1,abs_tol=1e-6)
     assert abs(dot(row["pole"],row["prime"]))<1e-6
     date=row["utc"][:10]
+    event=events_by_day.get(date,{})
+    assert row["event_utc"]==event.get("utc","")
+    assert row["eclipse"]==event.get("eclipse","")==eclipses.get(date,"")
     for sub,ext in [("earth","webp"),("qr","png")]:
         with Image.open(f"docs/assets/{sub}/{date}.{ext}") as im:
             assert im.height==im.width
@@ -64,6 +82,8 @@ assert DAYS[6]["fraction"]>.99 and DAYS[21]["fraction"]<.01
 assert sum(e["phase"]=="Full Earth" for e in subset(EVENTS,8))==2
 comparison=json.loads(Path("docs/data/comparison.json").read_text())
 assert comparison["daily_json_sha256"]==sha256(Path("docs/data/earth-2027.json").read_bytes()).hexdigest()
+assert comparison["maximum"]["geometric_distance_km"]<14
+assert comparison["maximum"]["distance_km"]<52
 assert comparison["count"]==365 and comparison["maximum"]["lit_percentage_points"]<.0031
 meta=json.loads(Path("docs/data/metadata.jsonld").read_text())
 assert all((Path("docs/data")/d["contentUrl"].split("/")[-1]).exists() for d in meta["distribution"])
@@ -95,6 +115,13 @@ for stem,total in [("a3",12),("year-a2",1),("guide",2)]:
     for i,page in enumerate(pdf.pages):
         content=page.extract_text()
         assert "Bethge" in content and "INOVE" in content
+        if Path("tmp/earth-phases-2027-4k.zip").exists():
+            assert all("/Helvetica" != str(f.get_object()["/BaseFont"])
+                       for f in page["/Resources"]["/Font"].get_object().values())
+            if stem=="a3":
+                for e in subset(EVENTS,i+1):
+                    if e["eclipse"]:
+                        assert str(int(e["utc"][8:10]))+"*" in content and "SHADOWS OMITTED" in content
         if stem=="a3":
             for event in subset(EVENTS,i+1):
                 assert event["utc"][11:16] in content

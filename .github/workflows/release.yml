@@ -1,0 +1,36 @@
+name: Calendar checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python -m pip install -r requirements.txt
+      - name: Verify the checkout offline
+        run: |
+          (cd docs && sha256sum --quiet -c SHA256SUMS)
+          python tools/check.py
+          python tools/scan.py
+      - name: Rebuild and verify candidate editions from checked-in disks
+        run: |
+          python tools/plates.py
+          python tools/guide.py
+          python tools/check.py
+          python tools/scan.py
+          python tools/manifest.py
+          (cd docs && sha256sum --quiet -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earth-phases-2027-candidate
+          path: |
+            docs/print/*.pdf
+            docs/data/*
+            tmp/earth-phases-2027-4k.zip
+            tmp/SHA256SUMS

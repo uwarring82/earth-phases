@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#060a11">
   <title>Earth Phases 2027 · Tranquility Base</title>
   <meta name="description" content="Follow the phases of Earth from Apollo 11’s landing site on the Moon. A daily 2027 calendar with printable posters, portrait 4K images and open Moon Twin data.">
+  <meta property="og:title" content="Earth Phases 2027 · Tranquility Base">
+  <meta property="og:description" content="See Earth from the Apollo 11 landing site, one day at a time.">
+  <meta property="og:image" content="https://uwarring82.github.io/earth-phases/assets/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/orbit.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="alternate" type="application/ld+json" href="data/metadata.jsonld">
@@ -49,6 +53,7 @@
       <div id="reading" aria-live="polite" aria-atomic="true">
         <p id="date"></p>
         <h2 id="phase"></h2>
+        <p id="instant" hidden></p>
       </div>
       <div class="day-step">
         <button id="prev-day" aria-label="Previous day"><svg><use href="#back"/></svg></button>
@@ -72,6 +77,7 @@
       </div>
       <div class="week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
       <div id="dates" role="group" aria-label="Select a day. Use arrow keys to move between dates."></div>
+      <p id="eclipses" hidden></p>
       <section class="times">
         <h3>Phase times <span>/ UTC</span></h3>
         <div id="events"></div>

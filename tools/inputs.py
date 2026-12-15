@@ -3,6 +3,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import subprocess
+from zipfile import ZipFile
 from urllib.request import urlopen
 
 REVISION = "475b3bdd06d4c5416c42562e6b0f6dd127fc92d9"
@@ -14,8 +15,8 @@ MAPS = {
 MODULES = ["ephemeris.mjs", "history.mjs", "vision.mjs", "vendor/astronomy-2.1.19.mjs"]
 
 
-def inputs(source):
-    for module in MODULES:
+def inputs(source, archive=None, maps_only=False):
+    for module in ([] if maps_only else MODULES):
         path = Path("tmp/moon-twin") / module
         path.parent.mkdir(parents=True, exist_ok=True)
         if source:
@@ -27,14 +28,23 @@ def inputs(source):
     for name, checksum in MAPS.items():
         path = Path(f"tmp/maps/8k_earth_{name}.jpg")
         path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.exists():
+        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == checksum:
+            continue
+        if archive:
+            with ZipFile(archive) as bundle:
+                data = bundle.read(path.name)
+        else:
             url = f"https://www.solarsystemscope.com/textures/download/{path.name}"
-            path.write_bytes(urlopen(url, timeout=90).read())
-        if hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
+            data = urlopen(url, timeout=90).read()
+        if hashlib.sha256(data).hexdigest() != checksum:
             raise ValueError(f"Different source map: {path}")
+        path.write_bytes(data)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--moon-twin", help="Path to a local Moon Twin git clone")
-    inputs(parser.parse_args().moon_twin)
+    parser.add_argument("--maps-archive", type=Path, help="Use verified release ZIP instead of provider")
+    parser.add_argument("--maps-only", action="store_true", help="Skip Moon Twin download")
+    args = parser.parse_args()
+    inputs(args.moon_twin, args.maps_archive, args.maps_only)

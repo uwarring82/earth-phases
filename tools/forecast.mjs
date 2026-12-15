@@ -46,7 +46,8 @@ function eventsInYear() {
   return events;
 }
 
-const events = eventsInYear();
+const eclipses = JSON.parse(readFileSync('docs/data/eclipses-2027.json','utf8')).dates;
+const events = eventsInYear().map(e => ({...e, eclipse:eclipses[e.utc.slice(0,10)] ?? ''}));
 const daily = [];
 for (let t=start+day/2; t<end; t+=day) {
   const earth = skyAt(new Date(t)).bodies.Earth;
@@ -61,7 +62,8 @@ for (let t=start+day/2; t<end; t+=day) {
     utc:iso(t), phase:name, fraction:round(earth.phase),
     altitude_deg:round(earth.altitude,5), azimuth_deg:round(earth.azimuth,5),
     distance_km:round(earth.distance,2), diameter_deg:round(2*earth.radius/RAD,6),
-    light:project(earth.light), prime:project(earth.prime), pole:project(earth.pole)
+    light:project(earth.light), prime:project(earth.prime), pole:project(earth.pole),
+    event_utc:event?.utc ?? '', eclipse:event?.eclipse ?? ''
   });
 }
 function save(name, rows) {

@@ -1,8 +1,12 @@
 # Earth Phases 2027
 
+**[Ulrich Warring](https://uwarring82.github.io/me/)** · Physikalisches Institut, University of Freiburg, Germany
+
+**Version 1.1.0** adds fields to both tables. [Validation and archive notes](VALIDATION.md) explain the two JPL range conventions. The links below point to the public site and the original v1.0.0 release. The rebuilt A3 plates and 4K frames belong to the 1.1.0 archive deposit.
+
 [Open the calendar](https://uwarring82.github.io/earth-phases/) · [Live Earth](https://uwarring82.github.io/earth-phases/live.html) · [Design history](https://uwarring82.github.io/earth-phases/history.html) · [Sources](https://uwarring82.github.io/earth-phases/sources.html) · [Download the release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0)
 
-What would a lunar calendar show if you kept it on the Moon? This outreach prototype uses [Moon Twin](https://github.com/uwarring82/moon-twin) to look back at Earth from the Apollo 11 landing site, one day at a time. Try [2 August](https://uwarring82.github.io/earth-phases/#2027-08-02) and [31 August](https://uwarring82.github.io/earth-phases/#2027-08-31). Both dates have a full Earth.
+What would a lunar calendar show if you kept it on the Moon? This outreach prototype uses [Moon Twin](https://github.com/uwarring82/moon-twin) to look back at Earth from the Apollo 11 landing site, one day at a time. Try [2 August](https://uwarring82.github.io/earth-phases/#2027-08-02) and [31 August](https://uwarring82.github.io/earth-phases/#2027-08-31). Both dates have a full Earth. The 2 August noon view omits the Moon’s shadow during a total solar eclipse.
 
 [![January calendar with the view of Earth from Eagle on 1 January 2027](docs/assets/preview.png)](https://uwarring82.github.io/earth-phases/)
 
@@ -30,7 +34,7 @@ The [Bethge Mondkalender](https://www.bethge.store/mondkalender-2027-phases-of-t
 
 ## Method
 
-The [NASA lunar module coordinates](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html) are 0.67416° N, 23.47314° E. [Moon Twin at 475b3bd](https://github.com/uwarring82/moon-twin/blob/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9/explorer/ephemeris.mjs) places the observer on a 1737.4 km sphere. Its skyAt routine uses [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy) and evaluates Earth orientation at emission time. The assumed Earth radius is 6378.137 km. The projected local zenith points up in each picture. Earth’s north can point sideways.
+The [NASA lunar module coordinates](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html) are 0.67416° N, 23.47314° E. [Moon Twin at short commit hash 475b3bd](https://github.com/uwarring82/moon-twin/blob/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9/explorer/ephemeris.mjs) places the observer on a 1737.4 km sphere. Its skyAt routine uses [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy) and evaluates Earth orientation at emission time. The assumed Earth radius is 6378.137 km. The projected local zenith points up in each picture. Earth’s north can point sideways.
 
 At **12:00 UTC** each day the [forecast](tools/forecast.mjs) records topocentric geometry. If the light vector points from Earth to the Sun and the positive camera z axis points to the observer, the illuminated fraction is (1 + light_z) / 2. The [renderer](tools/globes.py) samples equirectangular maps on an orthographic sphere. Disk sizes are normalized for comparison. Rotation and the direction of sunlight come from the simulation. The cloud and city-light maps are static. Color, brightness, atmospheric glow and the decorative stars are illustrative. No predicted weather, terrain occultation or eclipse shadow appears on the globe.
 
@@ -40,9 +44,9 @@ We compared all 365 noon samples to [NASA/JPL Horizons](https://ssd.jpl.nasa.gov
 
 ## Open data and citation
 
-Cite **Earth Phases contributors (2026). Earth Phases 2027, v1.0.0.** [Versioned release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0) · [CITATION.cff](CITATION.cff) · [Schema.org Dataset metadata](docs/data/metadata.jsonld) · [SHA-256 manifest](docs/SHA256SUMS). Include the [pinned Moon Twin revision](https://github.com/uwarring82/moon-twin/tree/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9) for scientific reuse.
+For this edition cite **Warring, U. (2026). Earth Phases 2027: Tranquility Base, v1.1.0. Zenodo. [https://doi.org/10.5281/zenodo.25245420](https://doi.org/10.5281/zenodo.25245420)**. For the original edition cite **Earth Phases contributors (2026). Earth Phases 2027, v1.0.0.** [Versioned release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0). Candidate metadata is in [CITATION.cff](CITATION.cff) · [Schema.org Dataset metadata](docs/data/metadata.jsonld) · [SHA-256 manifest](docs/SHA256SUMS). Include the [pinned Moon Twin revision](https://github.com/uwarring82/moon-twin/tree/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9) for scientific reuse.
 
-The release provides versioned HTTPS identifiers and open formats following the [FAIR principles](https://www.go-fair.org/fair-principles/). GitHub hosts the source, metadata and data. A long-term archive and DOI have not been registered.
+The release provides versioned HTTPS identifiers and open formats working towards the [FAIR principles](https://www.go-fair.org/fair-principles/). GitHub hosts the source, metadata and data. Release 1.1.0 is archived on Zenodo under the DOI [10.5281/zenodo.25245420](https://doi.org/10.5281/zenodo.25245420).
 
 - Daily predictions are available in [CSV](docs/data/earth-2027.csv) and [JSON](docs/data/earth-2027.json).
 - Phase events are available in [CSV](docs/data/events-2027.csv) and [JSON](docs/data/events-2027.json).
@@ -51,6 +55,8 @@ The release provides versioned HTTPS identifiers and open formats following the 
 | --- | --- |
 | utc | ISO 8601 UTC instant. Noon in daily records, event minute in the event file. |
 | phase | Event name or waxing/waning crescent/gibbous. Waxing means increasing illuminated area. |
+| event_utc | Event time on the same UTC date, otherwise empty. On 13 April the last quarter occurs at 23:08 UTC while the noon disk is 55.3% lit. |
+| eclipse | Earth-based eclipse type on that date, otherwise empty. These five flags do not imply local visibility or shadow at noon. |
 | fraction | Illuminated area fraction, 0 to 1, evaluated at the listed instant. |
 | altitude_deg, azimuth_deg | Earth’s center in degrees above the reference horizon and clockwise from local north. |
 | distance_km, diameter_deg | Observer-to-center range in km and apparent angular diameter in degrees. |
@@ -78,9 +84,17 @@ python tools/scan.py
 python tools/manifest.py
 ```
 
-The cache and screen ZIP are in `tmp/`. The comparison reuses `tmp/horizons.json` if present. A new Horizons request includes a new timestamp and may use updated model inputs. Font files ship locally. Compression, library versions and floating-point rounding can change output hashes on other systems. To check a fresh checkout without rebuilding, run `python tools/check.py` and `(cd docs && shasum -a 256 -c SHA256SUMS)`.
+The cache and screen ZIP are in `tmp/`. The comparison reads the two frozen Horizons responses offline. Run `python tools/horizons.py --check` to verify the daily residuals and summary. After a full build, `tmp/earth-phases-textures.zip` contains the three credited maps. Pass `--maps-archive PATH` to inputs.py to restore them without the provider. The NOAA indexes measured 1,634,443 bytes for GOES-18 and 1,637,847 for GOES-19 on 15 December 2026. Sizes vary. If no dated scan is available, the fallback image carries no timestamp or comparison link. Font files ship locally. Compression, library versions and floating-point rounding can change output hashes on other systems. To check a fresh checkout without rebuilding, run `python tools/check.py` and `(cd docs && shasum -a 256 -c SHA256SUMS)`.
 
 ## Reuse
+
+| Paths | Terms |
+| --- | --- |
+| tools/, docs/*.js and stylesheet code | [MIT](LICENSES/MIT.txt) |
+| Original numerical tables, metadata and derived residuals in docs/data/ | [CC0 1.0](LICENSES/CC0-1.0.txt) |
+| docs/data/horizons*.json | NASA/JPL Horizons responses with original notices |
+| Writing, preview, docs/assets/earth/, docs/assets/month/, docs/frames/ and docs/print/ | [CC BY 4.0](LICENSES/CC-BY-4.0.txt), with the credits below |
+| docs/assets/fonts/ | SIL OFL 1.1, see bundled notices |
 
 - Original calendar software is [MIT licensed](LICENSE). Numerical tables and dataset metadata are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Original writing, layout, calendar plates and renders are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Earth Phases contributors and the texture authors. State any changes.
