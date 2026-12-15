@@ -7,7 +7,26 @@
   "name": "Daily simulated Earth views and phase times from Tranquility Base, 2027",
   "description": "Moon Twin predictions at 12:00 UTC on 365 dates with illumination, altitude, azimuth, range, angular diameter and camera vectors. A second table lists 49 extrema and half-lit crossings to the nearest minute. Daily event_utc gives the event minute when applicable. Both tables flag eclipse dates on Earth. Static texture maps are illustrative.",
   "version": "1.1.0-rc.1",
-  "creator": {"@type": "Organization", "name": "Earth Phases contributors", "url": "https://github.com/uwarring82/earth-phases"},
+  "creator": [
+    {
+      "@type": "Person",
+      "name": "Ulrich Warring",
+      "givenName": "Ulrich",
+      "familyName": "Warring",
+      "url": "https://uwarring82.github.io/me/",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Physikalisches Institut",
+        "parentOrganization": {
+          "@type": "CollegeOrUniversity",
+          "name": "University of Freiburg",
+          "url": "https://uni-freiburg.de/en/",
+          "address": {"@type": "PostalAddress", "addressCountry": "DE"}
+        }
+      }
+    },
+    {"@type": "Organization", "name": "Earth Phases contributors", "url": "https://github.com/uwarring82/earth-phases"}
+  ],
   "temporalCoverage": "2027-01-01/2027-12-31",
   "spatialCoverage": {"@type": "Place", "name": "Moon, Tranquility Base, Apollo 11 lunar module", "description": "Lunar coordinates 0.67416 degrees north, 23.47314 degrees east. Reference radius 1737.4 km.", "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html"},
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
