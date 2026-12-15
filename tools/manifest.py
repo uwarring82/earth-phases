@@ -71,8 +71,9 @@ if args.archive:
     deposit.mkdir(exist_ok=True)
     staged=[]
     for src in pdfs+[p for p in site.glob("data/*") if p.is_file()]+[four_k,textures]:
-        dest=deposit/(src.name if src.parent==tmp else src.relative_to(site))
-        dest.parent.mkdir(exist_ok=True)
+        dest=deposit/src.name  # flat names: the sandbox bucket answered 404 for a key with "/" (dry run 2026-12-15)
+        if dest in staged:
+            raise SystemExit(f"Duplicate deposit file name: {src.name}")
         copyfile(src,dest)
         staged.append(dest)
     release=manifest(staged,deposit)
