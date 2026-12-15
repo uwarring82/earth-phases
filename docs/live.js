@@ -4,7 +4,8 @@ const buttons = [...document.querySelectorAll('[data-goes]')];
 const clock = new Intl.DateTimeFormat('en-GB',{
   day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'UTC'
 });
-let satellite='19', current, controller, checked=0;
+let satellite, current, controller, checked=0;
+const observations=new Map();
 const interval=600000;
 
 function latest(index,id) {
@@ -21,7 +22,7 @@ function latest(index,id) {
 }
 
 function status() {
-  if (!current) return;
+  if (current?.time===undefined) return;
   const age=Math.max(0,Math.floor((Date.now()-current.time)/60000));
   const delayed=age>60;
   $('feed').textContent=(delayed?'Delayed image':'Latest observation')+'  /  GOES-'+satellite;
@@ -29,6 +30,48 @@ function status() {
   $('status').textContent=(age>=120 ? Math.floor(age/60)+' h' : age+' min')+
     ' since scan'+(current.failed?' · Update failed. Showing the last available image.':
     delayed?' · NOAA feed may be delayed.':' · Full disk');
+}
+
+function show() {
+  const {image,time}=current;
+  image.id='image';
+  image.hidden=false;
+  image.alt='GOES-'+satellite+' GeoColor, '+
+    (time===undefined?'scan time unknown':clock.format(time)+' UTC')+', CIRA/NOAA';
+  $('image').replaceWith(image);
+  $('raw').href=image.src;
+  $('placeholder').hidden=true;
+  if (time===undefined) {
+    $('status').textContent='Scan time unavailable. Image may be delayed.';
+    return;
+  }
+  const iso=new Date(time).toISOString().replace('.000Z','Z');
+  $('scan').dateTime=iso;
+  $('scan').textContent=clock.format(time)+' UTC';
+  $('compare').href='https://uwarring82.github.io/moon-twin/surface.html?time='+iso+'&target=Earth';
+  $('compare').hidden=false;
+  status();
+}
+
+async function decode(url,signal) {
+  if (signal.aborted) throw signal.reason;
+  const image=new Image();
+  image.referrerPolicy='no-referrer';
+  let abort;
+  const aborted=new Promise((_,reject)=>{
+    abort=()=>{
+      image.src='';
+      reject(signal.reason);
+    };
+    signal.addEventListener('abort',abort,{once:true});
+  });
+  try {
+    image.src=url;
+    await Promise.race([image.decode(),aborted]);
+    return image;
+  } finally {
+    signal.removeEventListener('abort',abort);
+  }
 }
 
 async function refresh() {
@@ -44,46 +87,34 @@ async function refresh() {
     const reply=await fetch(folder,{cache:'no-store',signal:request.signal,credentials:'omit'});
     if (!reply.ok) throw Error('Catalog unavailable');
     const scan=latest(await reply.text(),id);
-    if (current && scan.time<current.time) throw Error('Older catalog');
-    if (!current || current.time!==scan.time) {
-      const url=folder+scan.file;
-      const image=new Image();
-      image.referrerPolicy='no-referrer';
-      image.src=url;
-      await image.decode();
+    if (controller!==request) return;
+    if (request.signal.aborted) throw request.signal.reason;
+    if (current?.time!==undefined && scan.time<current.time) throw Error('Older catalog');
+    if (current?.time!==scan.time) {
+      const image=await decode(folder+scan.file,request.signal);
+      if (controller!==request) return;
       if (request.signal.aborted || image.naturalWidth!==1808 || image.naturalHeight!==1808)
         throw Error('Incomplete scan');
-      image.id='image';
-      image.alt='GOES-'+id+' GeoColor, '+clock.format(scan.time)+' UTC, CIRA/NOAA';
-      $('image').replaceWith(image);
-      $('raw').href=url;
-      $('placeholder').hidden=true;
-      const iso=new Date(scan.time).toISOString().replace('.000Z','Z');
-      $('scan').dateTime=iso;
-      $('scan').textContent=clock.format(scan.time)+' UTC';
-      $('compare').href='https://uwarring82.github.io/moon-twin/surface.html?time='+iso+'&target=Earth';
-      $('compare').hidden=false;
+      current={...scan,image};
+      observations.set(id,current);
+      show();
+    } else {
+      current.failed=false;
+      status();
     }
-    current=scan;
-    status();
   } catch {
     if (controller!==request) return;
-    if (current) { current.failed=true; status(); }
+    if (current?.time!==undefined) { current.failed=true; status(); }
     else {
       // The fixed alias has no capture timestamp. Never infer one from retrieval.
-      const image=new Image();
-      image.referrerPolicy='no-referrer';
-      image.src=folder+'1808x1808.jpg';
       try {
-        await image.decode();
+        const image=await decode(folder+'1808x1808.jpg',request.signal);
         if (controller!==request) return;
-        if (image.naturalWidth!==1808 || image.naturalHeight!==1808) throw Error('Invalid image');
-        image.id='image';
-        image.alt='GOES-'+id+' GeoColor, scan time unknown, CIRA/NOAA';
-        $('image').replaceWith(image);
-        $('raw').href=image.src;
-        $('placeholder').hidden=true;
-        $('status').textContent='Scan time unavailable. Image may be delayed.';
+        if (request.signal.aborted || image.naturalWidth!==1808 || image.naturalHeight!==1808)
+          throw Error('Invalid image');
+        current={image};
+        observations.set(id,current);
+        show();
       } catch {
         if (controller!==request) return;
         $('placeholder').textContent='Image unavailable';
@@ -100,8 +131,12 @@ async function refresh() {
 }
 
 function choose(id) {
+  if (id===satellite) {
+    refresh();
+    return;
+  }
   satellite=id;
-  current=null;
+  current=observations.get(id);
   for (const b of buttons) b.ariaPressed=String(b.dataset.goes===id);
   $('region').textContent=id==='19'?'The Americas':'The Pacific';
   $('source').href='https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G'+id;
@@ -114,6 +149,7 @@ function choose(id) {
   $('placeholder').hidden=false;
   $('placeholder').textContent='Awaiting satellite image';
   $('status').textContent='Requesting the latest NOAA image…';
+  if (current) show();
   refresh();
 }
 for (const b of buttons) b.onclick=()=>choose(b.dataset.goes);
@@ -125,4 +161,4 @@ function tick() {
 }
 document.addEventListener('visibilitychange',tick);
 setInterval(tick,30000);
-choose(satellite);
+choose('19');
