@@ -1,5 +1,8 @@
 """Create, fill, verify, and explicitly publish a Zenodo release deposition.
 
+Prod sequence, one step per card: --reserve-only; fill an existing draft with
+--deposition ID (no --publish); --publish-only --deposition ID.
+
 Use for UW's card run only; the token comes from the login keychain. Never put
 the token in argv, logs, exception output, or files. Related tool:
 tools/manifest.py --archive builds the release DIR.
@@ -241,21 +244,8 @@ def verify_publication(api, record, metadata, reserved_doi):
     return all(checks.values())
 
 
-def run(args, api, metadata, files):
-    endpoint = "/api/deposit/depositions"
-    if args.deposition:
-        draft = api.request("GET", endpoint + "/" + args.deposition)
-    else:
-        draft = api.request("POST", endpoint, payload={})
-    if not isinstance(draft, dict) or not str(draft.get("id", "")).isdigit():
-        raise Failure(6, "HTTP unknown message: invalid deposition response")
-    if draft.get("submitted") is not False or draft.get("state") not in ("unsubmitted", "inprogress"):
-        raise Failure(2, "Deposition is not an unpublished draft")
-    deposition_id = str(draft["id"])
-    if args.deposition and deposition_id != args.deposition:
-        raise Failure(6, "HTTP unknown message: unexpected deposition id")
-    endpoint += "/" + deposition_id
-    draft = api.request("PUT", endpoint, payload={"metadata": {**metadata, "prereserve_doi": True}})
+def draft_fields(draft):
+    """Return (deposition id, reserved DOI, bucket, html) of a draft response or fail."""
     try:
         reserved_doi = draft["metadata"]["prereserve_doi"]["doi"]
         bucket = draft["links"]["bucket"]
@@ -264,6 +254,98 @@ def run(args, api, metadata, files):
             raise ValueError
     except (KeyError, TypeError, ValueError):
         raise Failure(6, "HTTP unknown message: incomplete draft response") from None
+    return reserved_doi, bucket, html
+
+
+def require_draft(draft, expected_id=None):
+    if not isinstance(draft, dict) or not str(draft.get("id", "")).isdigit():
+        raise Failure(6, "HTTP unknown message: invalid deposition response")
+    if draft.get("submitted") is not False or draft.get("state") not in ("unsubmitted", "inprogress"):
+        raise Failure(2, "Deposition is not an unpublished draft")
+    deposition_id = str(draft["id"])
+    if expected_id and deposition_id != expected_id:
+        raise Failure(6, "HTTP unknown message: unexpected deposition id")
+    return deposition_id
+
+
+def verify_draft_metadata(api, draft, metadata):
+    """Compare the draft's stored metadata with the intended metadata, key by key."""
+    stored = draft.get("metadata") if isinstance(draft.get("metadata"), dict) else {}
+
+    def creators(value):
+        return [(c.get("name"), c.get("orcid"), c.get("affiliation"))
+                for c in value if isinstance(c, dict)] if isinstance(value, list) else None
+
+    def related(value):
+        return sorted((r.get("relation"), r.get("identifier"))
+                      for r in value if isinstance(r, dict)) if isinstance(value, list) else None
+
+    def keywords(value):
+        return sorted(value) if isinstance(value, list) else None
+
+    comparers = {"license": license_key, "creators": creators,
+                 "related_identifiers": related, "keywords": keywords}
+    ok_all = True
+    for key, intended in metadata.items():
+        if key == "prereserve_doi":
+            continue
+        compare = comparers.get(key, lambda value: value)
+        expected, got = compare(intended), compare(stored.get(key))
+        ok = expected == got
+        ok_all &= ok
+        api.emit(f"draft {key}" + (" OK" if ok else " MISMATCH"))
+        if not ok:
+            api.emit("  expected " + api.display(expected) + " got " + api.display(got))
+    return ok_all
+
+
+def reserve_only(args, api, metadata):
+    """Create an empty draft with a reserved DOI; no files, no publication."""
+    endpoint = "/api/deposit/depositions"
+    draft = api.request("POST", endpoint, payload={})
+    deposition_id = require_draft(draft)
+    api.emit("deposition id: " + deposition_id)
+    endpoint += "/" + deposition_id
+    draft = api.request("PUT", endpoint, payload={"metadata": {**metadata, "prereserve_doi": True}})
+    reserved_doi, _, html = draft_fields(draft)
+    api.emit("prereserved DOI: " + api.display(reserved_doi))
+    api.emit("HTML: " + api.display(html))
+    return 0
+
+
+def publish_only(args, api, metadata, files):
+    """Publish an existing, filled draft after checking its files and metadata."""
+    endpoint = "/api/deposit/depositions/" + args.deposition
+    draft = api.request("GET", endpoint)
+    require_draft(draft, args.deposition)
+    reserved_doi, _, html = draft_fields(draft)
+    api.emit("deposition id: " + args.deposition)
+    api.emit("prereserved DOI: " + api.display(reserved_doi))
+    api.emit("HTML: " + api.display(html))
+    if not verify_files(api, files, api.request("GET", endpoint + "/files")):
+        return 4
+    if not verify_draft_metadata(api, draft, metadata):
+        return 5
+    api.request("POST", endpoint + "/actions/publish", payload={})
+    if not verify_publication(api, api.request("GET", endpoint), metadata, reserved_doi):
+        return 5
+    return 0
+
+
+def run(args, api, metadata, files):
+    endpoint = "/api/deposit/depositions"
+    if args.deposition:
+        draft = api.request("GET", endpoint + "/" + args.deposition)
+    else:
+        draft = api.request("POST", endpoint, payload={})
+    deposition_id = require_draft(draft, args.deposition)
+    earlier = draft.get("metadata", {}).get("prereserve_doi") if isinstance(draft.get("metadata"), dict) else None
+    earlier = earlier.get("doi") if isinstance(earlier, dict) else None
+    endpoint += "/" + deposition_id
+    draft = api.request("PUT", endpoint, payload={"metadata": {**metadata, "prereserve_doi": True}})
+    reserved_doi, bucket, html = draft_fields(draft)
+    if earlier and earlier != reserved_doi:
+        raise Failure(6, "HTTP unknown message: reserved DOI changed")
     api.emit("deposition id: " + deposition_id)
     api.emit("prereserved DOI: " + api.display(reserved_doi))
     api.emit("HTML: " + api.display(html))
@@ -312,6 +394,10 @@ def main(argv=None):
     parser.add_argument("--extra", type=Path, nargs="+", action="extend", default=[])
     parser.add_argument("--deposition")
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--reserve-only", action="store_true",
+                        help="create an empty draft with a reserved DOI (needs --metadata only); prints id and DOI")
+    parser.add_argument("--publish-only", action="store_true",
+                        help="publish the draft named by --deposition after checking its files and metadata")
     args = parser.parse_args(argv)
     api = None
     try:
@@ -321,7 +407,12 @@ def main(argv=None):
             api = API("sandbox.zenodo.org" if args.host == "sandbox" else "zenodo.org",
                       keychain_token("earth-phases-zenodo-" + args.host))
             return inspect(api, args.inspect)
-        if args.metadata is None or args.files is None:
+        if args.reserve_only and (args.publish or args.publish_only or args.deposition
+                                  or args.files or args.extra):
+            raise Failure(2, "--reserve-only takes --metadata only")
+        if args.publish_only and (args.publish or not args.deposition):
+            raise Failure(2, "--publish-only needs --deposition and excludes --publish")
+        if args.metadata is None or (args.files is None and not args.reserve_only):
             raise Failure(2, "--metadata and --files are required")
         if args.deposition is not None and (not args.deposition.isascii() or not args.deposition.isdigit()):
             raise Failure(2, "Deposition ID must be numeric")
@@ -329,15 +420,19 @@ def main(argv=None):
             metadata = json.load(stream)
         if not isinstance(metadata, dict):
             raise Failure(2, "Metadata must be a JSON object")
-        if args.publish:
+        if args.publish or args.publish_only:
             creators = metadata.get("creators")
             if (not metadata.get("version") or not license_id(metadata.get("license"))
                     or not isinstance(creators, list) or not creators
                     or not all(isinstance(c, dict) and c.get("name") for c in creators)):
                 raise Failure(2, "Publication requires version, license, and creator names")
-        files = collect_files(args.files, args.extra)
+        files = None if args.reserve_only else collect_files(args.files, args.extra)
         token = keychain_token("earth-phases-zenodo-" + args.host)
         api = API("sandbox.zenodo.org" if args.host == "sandbox" else "zenodo.org", token)
+        if args.reserve_only:
+            return reserve_only(args, api, metadata)
+        if args.publish_only:
+            return publish_only(args, api, metadata, files)
         return run(args, api, metadata, files)
     except Failure as error:
         if api:

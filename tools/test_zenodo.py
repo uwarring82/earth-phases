@@ -39,6 +39,7 @@ class FakeOpener:
         self.published_changes = {}
         self.failure = None
         self.submitted = False
+        self.put_doi = None
 
     def open(self, request, timeout):
         self.calls.append((request.method, request.full_url, timeout))
@@ -67,7 +68,8 @@ class FakeOpener:
         if request.method == "PUT":
             self.metadata = json.loads(request.data)["metadata"]
             assert self.metadata["prereserve_doi"] is True
-        metadata = {**self.metadata, "prereserve_doi": {"doi": "10.5072/example"}}
+        doi = self.put_doi if (self.put_doi and request.method == "PUT") else "10.5072/example"
+        metadata = {**self.metadata, "prereserve_doi": {"doi": doi}}
         record = {"id": 123, "submitted": self.submitted or self.published,
                   "state": "done" if self.published or self.submitted else "unsubmitted",
                   "metadata": metadata,
@@ -99,13 +101,13 @@ class ZenodoTests(unittest.TestCase):
         self.opener = FakeOpener(self.metadata)
         self.keychain_result = subprocess.CompletedProcess([], 0, TOKEN + "\n", "")
 
-    def invoke(self, *extra):
+    def invoke(self, *extra, files=True):
         stdout, stderr = io.StringIO(), io.StringIO()
         with patch.object(zenodo.subprocess, "run", return_value=self.keychain_result) as keychain, \
                 patch.object(zenodo.urllib.request, "build_opener", return_value=self.opener), \
                 contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             code = zenodo.main(["--host", "sandbox", "--metadata", str(self.metadata_path),
-                                "--files", str(self.directory), *extra])
+                                *(["--files", str(self.directory)] if files else []), *extra])
         self.assertNotIn(TOKEN, stdout.getvalue() + stderr.getvalue())
         if keychain.called:
             keychain.assert_called_once_with(
@@ -210,6 +212,82 @@ class ZenodoTests(unittest.TestCase):
         code, stdout, _ = self.invoke("--publish")
         self.assertEqual(code, 5)
         self.assertIn("[REDACTED]", stdout)
+
+    def methods(self):
+        return [(method, url.rsplit("/api/", 1)[-1]) for method, url, _ in self.opener.calls]
+
+    def test_reserve_only_makes_an_empty_draft(self):
+        code, stdout, stderr = self.invoke("--reserve-only", files=False)
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.methods(), [("POST", "deposit/depositions"), ("PUT", "deposit/depositions/123")])
+        self.assertEqual(self.opener.uploads, {})
+        self.assertIn("deposition id: 123", stdout)
+        self.assertIn('prereserved DOI: "10.5072/example"', stdout)
+
+    def test_reserve_only_refuses_other_modes(self):
+        for extra, files in ((("--publish",), False), (("--deposition", "123"), False),
+                             (("--publish-only",), False), ((), True)):
+            with self.subTest(extra=extra, files=files):
+                self.opener = FakeOpener(self.metadata)
+                code, _, stderr = self.invoke("--reserve-only", *extra, files=files)
+                self.assertEqual(code, 2)
+                self.assertEqual(self.opener.calls, [])
+
+    def test_prod_sequence_reserve_fill_publish(self):
+        self.assertEqual(self.invoke("--reserve-only", files=False)[0], 0)
+        self.assertEqual(self.invoke("--deposition", "123")[0], 0)
+        self.assertFalse(self.opener.published)
+        self.opener.calls.clear()
+        code, stdout, stderr = self.invoke("--publish-only", "--deposition", "123")
+        self.assertEqual(code, 0, stderr)
+        self.assertTrue(self.opener.published)
+        self.assertEqual(self.opener.uploads.keys(), {"data.csv", "x.pdf"})
+        self.assertEqual([m for m, _ in self.methods()].count("PUT"), 0)
+        self.assertLess(self.methods().index(("GET", "deposit/depositions/123/files")),
+                        self.methods().index(("POST", "deposit/depositions/123/actions/publish")))
+        self.assertIn("draft version OK", stdout)
+        self.assertIn("PUBLISHED", stdout)
+
+    def test_publish_only_needs_deposition_and_excludes_publish(self):
+        self.assertEqual(self.invoke("--publish-only")[0], 2)
+        self.assertEqual(self.invoke("--publish-only", "--publish", "--deposition", "123")[0], 2)
+        self.assertEqual(self.opener.calls, [])
+
+    def test_publish_only_refuses_a_published_deposition(self):
+        self.opener.submitted = True
+        self.assertEqual(self.invoke("--publish-only", "--deposition", "123")[0], 2)
+        self.assertEqual([m for m, _ in self.methods()], ["GET"])
+
+    def test_publish_only_checks_files_before_publishing(self):
+        self.invoke("--deposition", "123")
+        for change in ("bad_checksum", "extra_file"):
+            with self.subTest(change=change):
+                setattr(self.opener, change, True)
+                code, stdout, _ = self.invoke("--publish-only", "--deposition", "123")
+                self.assertEqual(code, 4)
+                self.assertFalse(self.opener.published)
+                setattr(self.opener, change, False)
+        (self.directory / "x.pdf").write_bytes(b"changed locally")
+        self.assertEqual(self.invoke("--publish-only", "--deposition", "123")[0], 4)
+        self.assertFalse(self.opener.published)
+
+    def test_publish_only_checks_draft_metadata_before_publishing(self):
+        self.invoke("--deposition", "123")
+        for field, value in {"version": "9.9", "title": "Other", "license": "mit-x",
+                             "creators": [{"name": "Other"}]}.items():
+            with self.subTest(field=field):
+                self.opener.metadata = {**self.metadata, field: value}
+                code, stdout, _ = self.invoke("--publish-only", "--deposition", "123")
+                self.assertEqual(code, 5)
+                self.assertIn("draft " + field + " MISMATCH", stdout)
+                self.assertFalse(self.opener.published)
+
+    def test_fill_refuses_a_changed_reserved_doi(self):
+        self.opener.put_doi = "10.5072/other"
+        code, _, stderr = self.invoke("--deposition", "123")
+        self.assertEqual(code, 6)
+        self.assertIn("reserved DOI changed", stderr)
+        self.assertEqual(self.opener.uploads, {})
 
 
 if __name__ == "__main__":
