@@ -44,9 +44,9 @@ We compared all 365 noon samples to [NASA/JPL Horizons](https://ssd.jpl.nasa.gov
 
 ## Open data and citation
 
-For the original edition cite **Earth Phases contributors (2026). Earth Phases 2027, v1.0.0.** [Versioned release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0). Candidate metadata is in [CITATION.cff](CITATION.cff) · [Schema.org Dataset metadata](docs/data/metadata.jsonld) · [SHA-256 manifest](docs/SHA256SUMS). Include the [pinned Moon Twin revision](https://github.com/uwarring82/moon-twin/tree/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9) for scientific reuse.
+For this edition cite **Warring, U. (2026). Earth Phases 2027: Tranquility Base, v1.1.0. Zenodo. [https://doi.org/10.5281/zenodo.25245420](https://doi.org/10.5281/zenodo.25245420)**. For the original edition cite **Earth Phases contributors (2026). Earth Phases 2027, v1.0.0.** [Versioned release](https://github.com/uwarring82/earth-phases/releases/tag/v1.0.0). Candidate metadata is in [CITATION.cff](CITATION.cff) · [Schema.org Dataset metadata](docs/data/metadata.jsonld) · [SHA-256 manifest](docs/SHA256SUMS). Include the [pinned Moon Twin revision](https://github.com/uwarring82/moon-twin/tree/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9) for scientific reuse.
 
-The release provides versioned HTTPS identifiers and open formats working towards the [FAIR principles](https://www.go-fair.org/fair-principles/). GitHub hosts the source, metadata and data. A long-term archive and DOI have not been registered.
+The release provides versioned HTTPS identifiers and open formats working towards the [FAIR principles](https://www.go-fair.org/fair-principles/). GitHub hosts the source, metadata and data. Release 1.1.0 is archived on Zenodo under the DOI [10.5281/zenodo.25245420](https://doi.org/10.5281/zenodo.25245420).
 
 - Daily predictions are available in [CSV](docs/data/earth-2027.csv) and [JSON](docs/data/earth-2027.json).
 - Phase events are available in [CSV](docs/data/events-2027.csv) and [JSON](docs/data/events-2027.json).

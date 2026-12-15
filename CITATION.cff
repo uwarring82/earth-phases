@@ -8,6 +8,8 @@ authors:
     orcid: "https://orcid.org/0000-0001-8081-9718"
     affiliation: "Physikalisches Institut, University of Freiburg, Germany"
 version: 1.1.0
+doi: 10.5281/zenodo.25245420
+date-released: 2026-12-15
 repository-code: "https://github.com/uwarring82/earth-phases"
 url: "https://uwarring82.github.io/earth-phases/"
 license: [MIT, CC0-1.0, CC-BY-4.0, OFL-1.1]
@@ -28,5 +30,6 @@ preferred-citation:
   title: "Daily simulated Earth views and phase times from Tranquility Base, 2027"
   url: "https://github.com/uwarring82/earth-phases"
   version: 1.1.0
+  doi: 10.5281/zenodo.25245420
   year: 2026
   license: CC0-1.0
