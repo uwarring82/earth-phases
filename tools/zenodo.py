@@ -273,12 +273,12 @@ def verify_draft_metadata(api, draft, metadata):
     stored = draft.get("metadata") if isinstance(draft.get("metadata"), dict) else {}
 
     def creators(value):
-        return [(c.get("name"), c.get("orcid"), c.get("affiliation"))
-                for c in value if isinstance(c, dict)] if isinstance(value, list) else None
+        return [(c.get("name"), c.get("orcid"), c.get("affiliation")) if isinstance(c, dict) else ("?",)
+                for c in value] if isinstance(value, list) else None
 
     def related(value):
-        return sorted((r.get("relation"), r.get("identifier"))
-                      for r in value if isinstance(r, dict)) if isinstance(value, list) else None
+        return sorted((r.get("relation"), r.get("identifier")) if isinstance(r, dict) else ("?", "?")
+                      for r in value) if isinstance(value, list) else None
 
     def keywords(value):
         return sorted(value) if isinstance(value, list) else None
@@ -307,6 +307,8 @@ def reserve_only(args, api, metadata):
     api.emit("deposition id: " + deposition_id)
     endpoint += "/" + deposition_id
     draft = api.request("PUT", endpoint, payload={"metadata": {**metadata, "prereserve_doi": True}})
+    if require_draft(draft, deposition_id) != deposition_id:
+        raise Failure(6, "HTTP unknown message: unexpected deposition id")
     reserved_doi, _, html = draft_fields(draft)
     api.emit("prereserved DOI: " + api.display(reserved_doi))
     api.emit("HTML: " + api.display(html))
@@ -319,6 +321,10 @@ def publish_only(args, api, metadata, files):
     draft = api.request("GET", endpoint)
     require_draft(draft, args.deposition)
     reserved_doi, _, html = draft_fields(draft)
+    if reserved_doi != args.expect_doi:
+        api.emit("reserved DOI MISMATCH")
+        api.emit("  expected " + api.display(args.expect_doi) + " got " + api.display(reserved_doi))
+        return 5
     api.emit("deposition id: " + args.deposition)
     api.emit("prereserved DOI: " + api.display(reserved_doi))
     api.emit("HTML: " + api.display(html))
@@ -343,6 +349,7 @@ def run(args, api, metadata, files):
     earlier = earlier.get("doi") if isinstance(earlier, dict) else None
     endpoint += "/" + deposition_id
     draft = api.request("PUT", endpoint, payload={"metadata": {**metadata, "prereserve_doi": True}})
+    require_draft(draft, deposition_id)
     reserved_doi, bucket, html = draft_fields(draft)
     if earlier and earlier != reserved_doi:
         raise Failure(6, "HTTP unknown message: reserved DOI changed")
@@ -396,12 +403,15 @@ def main(argv=None):
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--reserve-only", action="store_true",
                         help="create an empty draft with a reserved DOI (needs --metadata only); prints id and DOI")
+    parser.add_argument("--expect-doi", help="with --publish-only: the DOI printed by --reserve-only; publication is refused if the draft shows another")
     parser.add_argument("--publish-only", action="store_true",
                         help="publish the draft named by --deposition after checking its files and metadata")
     args = parser.parse_args(argv)
     api = None
     try:
         if args.inspect is not None:
+            if args.publish or args.publish_only or args.reserve_only or args.deposition or args.files:
+                raise Failure(2, "--inspect excludes the other modes")
             if not args.inspect.isascii() or not args.inspect.isdigit():
                 raise Failure(2, "Deposition ID must be numeric")
             api = API("sandbox.zenodo.org" if args.host == "sandbox" else "zenodo.org",
@@ -410,8 +420,12 @@ def main(argv=None):
         if args.reserve_only and (args.publish or args.publish_only or args.deposition
                                   or args.files or args.extra):
             raise Failure(2, "--reserve-only takes --metadata only")
-        if args.publish_only and (args.publish or not args.deposition):
-            raise Failure(2, "--publish-only needs --deposition and excludes --publish")
+        if args.publish_only and (args.publish or not args.deposition or not args.expect_doi):
+            raise Failure(2, "--publish-only needs --deposition and --expect-doi and excludes --publish")
+        if args.expect_doi and not args.publish_only:
+            raise Failure(2, "--expect-doi belongs to --publish-only")
+        if args.publish and args.host == "prod":
+            raise Failure(2, "On prod use --reserve-only, --deposition, --publish-only")
         if args.metadata is None or (args.files is None and not args.reserve_only):
             raise Failure(2, "--metadata and --files are required")
         if args.deposition is not None and (not args.deposition.isascii() or not args.deposition.isdigit()):

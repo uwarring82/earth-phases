@@ -128,7 +128,7 @@ class ZenodoTests(unittest.TestCase):
         self.assertNotEqual(zenodo.license_key("mit"), zenodo.license_key("cc-zero"))
 
     def test_inspect_is_read_only(self):
-        code, stdout, stderr = self.invoke("--inspect", "123")
+        code, stdout, stderr = self.invoke("--inspect", "123", files=False)
         self.assertEqual(code, 0, stderr)
         self.assertIn("license:", stdout)
         self.assertTrue(all(method == "GET" for method, _, _ in self.opener.calls), self.opener.calls)
@@ -238,7 +238,7 @@ class ZenodoTests(unittest.TestCase):
         self.assertEqual(self.invoke("--deposition", "123")[0], 0)
         self.assertFalse(self.opener.published)
         self.opener.calls.clear()
-        code, stdout, stderr = self.invoke("--publish-only", "--deposition", "123")
+        code, stdout, stderr = self.invoke("--publish-only", "--deposition", "123", "--expect-doi", "10.5072/example")
         self.assertEqual(code, 0, stderr)
         self.assertTrue(self.opener.published)
         self.assertEqual(self.opener.uploads.keys(), {"data.csv", "x.pdf"})
@@ -250,12 +250,13 @@ class ZenodoTests(unittest.TestCase):
 
     def test_publish_only_needs_deposition_and_excludes_publish(self):
         self.assertEqual(self.invoke("--publish-only")[0], 2)
+        self.assertEqual(self.invoke("--publish-only", "--deposition", "123")[0], 2)
         self.assertEqual(self.invoke("--publish-only", "--publish", "--deposition", "123")[0], 2)
         self.assertEqual(self.opener.calls, [])
 
     def test_publish_only_refuses_a_published_deposition(self):
         self.opener.submitted = True
-        self.assertEqual(self.invoke("--publish-only", "--deposition", "123")[0], 2)
+        self.assertEqual(self.invoke("--publish-only", "--deposition", "123", "--expect-doi", "10.5072/example")[0], 2)
         self.assertEqual([m for m, _ in self.methods()], ["GET"])
 
     def test_publish_only_checks_files_before_publishing(self):
@@ -263,12 +264,12 @@ class ZenodoTests(unittest.TestCase):
         for change in ("bad_checksum", "extra_file"):
             with self.subTest(change=change):
                 setattr(self.opener, change, True)
-                code, stdout, _ = self.invoke("--publish-only", "--deposition", "123")
+                code, stdout, _ = self.invoke("--publish-only", "--deposition", "123", "--expect-doi", "10.5072/example")
                 self.assertEqual(code, 4)
                 self.assertFalse(self.opener.published)
                 setattr(self.opener, change, False)
         (self.directory / "x.pdf").write_bytes(b"changed locally")
-        self.assertEqual(self.invoke("--publish-only", "--deposition", "123")[0], 4)
+        self.assertEqual(self.invoke("--publish-only", "--deposition", "123", "--expect-doi", "10.5072/example")[0], 4)
         self.assertFalse(self.opener.published)
 
     def test_publish_only_checks_draft_metadata_before_publishing(self):
@@ -277,10 +278,32 @@ class ZenodoTests(unittest.TestCase):
                              "creators": [{"name": "Other"}]}.items():
             with self.subTest(field=field):
                 self.opener.metadata = {**self.metadata, field: value}
-                code, stdout, _ = self.invoke("--publish-only", "--deposition", "123")
+                code, stdout, _ = self.invoke("--publish-only", "--deposition", "123", "--expect-doi", "10.5072/example")
                 self.assertEqual(code, 5)
                 self.assertIn("draft " + field + " MISMATCH", stdout)
                 self.assertFalse(self.opener.published)
+
+    def test_publish_only_refuses_another_reserved_doi(self):
+        self.invoke("--deposition", "123")
+        code, stdout, _ = self.invoke("--publish-only", "--deposition", "123", "--expect-doi", "10.5072/other")
+        self.assertEqual(code, 5)
+        self.assertIn("reserved DOI MISMATCH", stdout)
+        self.assertFalse(self.opener.published)
+
+    def test_malformed_list_entries_are_mismatches(self):
+        self.invoke("--deposition", "123")
+        self.opener.metadata = {**self.metadata, "creators": self.metadata["creators"] + [None]}
+        code, _, _ = self.invoke("--publish-only", "--deposition", "123", "--expect-doi", "10.5072/example")
+        self.assertEqual(code, 5)
+        self.assertFalse(self.opener.published)
+
+    def test_inspect_and_prod_publish_combinations_are_refused(self):
+        self.assertEqual(self.invoke("--inspect", "123", "--publish-only")[0], 2)
+        out = io.StringIO()
+        with contextlib.redirect_stderr(out):
+            code = zenodo.main(["--host", "prod", "--metadata", str(self.metadata_path),
+                                "--files", str(self.directory), "--publish"])
+        self.assertEqual(code, 2)
 
     def test_fill_refuses_a_changed_reserved_doi(self):
         self.opener.put_doi = "10.5072/other"
