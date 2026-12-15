@@ -63,6 +63,9 @@ def collect_files(directory, extras):
         if path.name in paths:
             raise Failure(2, "Duplicate upload filename")
         paths[path.name] = path
+    if any("/" in name for name in paths):
+        # The sandbox bucket answered 404 to a key with "/" (dry run 2026-12-15).
+        raise Failure(2, "Upload names must be flat (no subfolders)")
     files = []
     for name, path in sorted(paths.items()):
         md5 = hashlib.md5(usedforsecurity=False)

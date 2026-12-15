@@ -89,8 +89,8 @@ class ZenodoTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         root = Path(self.temp.name)
         self.directory = root / "release"
-        (self.directory / "print").mkdir(parents=True)
-        (self.directory / "print" / "x.pdf").write_bytes(b"example PDF")
+        self.directory.mkdir(parents=True)
+        (self.directory / "x.pdf").write_bytes(b"example PDF")
         (self.directory / "data.csv").write_bytes(b"a,b\n1,2\n")
         self.metadata = {"title": "Release", "version": "1.0", "license": "mit",
                          "creators": [{"name": "Warring, Ulrich", "orcid": "0000-example"}]}
@@ -121,13 +121,21 @@ class ZenodoTests(unittest.TestCase):
         self.assertEqual(stdout, "")
         self.assertEqual(self.opener.calls, [])
 
+    def test_subfolder_names_are_refused_before_any_call(self):
+        (self.directory / "print").mkdir()
+        (self.directory / "print" / "y.pdf").write_bytes(b"nested")
+        code, stdout, stderr = self.invoke()
+        self.assertEqual(code, 2)
+        self.assertIn("flat", stderr)
+        self.assertEqual(self.opener.calls, [])
+
     def test_draft_is_default_and_uploads_are_streamed(self):
         code, stdout, stderr = self.invoke()
         self.assertEqual(code, 0)
         self.assertFalse(self.opener.published)
         self.assertFalse(any(url.endswith("/actions/publish") for _, url, _ in self.opener.calls))
-        self.assertEqual(list(self.opener.uploads), ["data.csv", "print/x.pdf"])
-        self.assertTrue(self.opener.calls[3][1].endswith("/bucket/print/x.pdf"))
+        self.assertEqual(list(self.opener.uploads), ["data.csv", "x.pdf"])
+        self.assertTrue(self.opener.calls[3][1].endswith("/bucket/x.pdf"))
         self.assertIn(hashlib.sha256(b"example PDF").hexdigest() + " OK", stdout)
         self.assertEqual(stderr, "")
 
