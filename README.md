@@ -89,6 +89,10 @@ python tools/manifest.py
 
 The cache and screen ZIP are in `tmp/`. The comparison reads the two frozen Horizons responses offline. Run `python tools/horizons.py --check` to verify the daily residuals and summary. After a full build, `tmp/earth-phases-textures.zip` contains the three credited maps. Pass `--maps-archive PATH` to inputs.py to restore them without the provider. The NOAA indexes measured 1,634,443 bytes for GOES-18 and 1,637,847 for GOES-19 on 15 December 2026. Sizes vary. If no dated scan is available, the fallback image carries no timestamp or comparison link. Font files ship locally. Compression, library versions and floating-point rounding can change output hashes on other systems. To check a fresh checkout without rebuilding, run `python tools/check.py` and `(cd docs && shasum -a 256 -c SHA256SUMS)`.
 
+## Related
+
+[Human Vision Model](https://github.com/uwarring82/human-vision-model) is a research prototype that may later help to ask what an observer on the Moon would see; this calendar does not use it and predicts no visibility.
+
 ## Reuse
 
 | Paths | Terms |
