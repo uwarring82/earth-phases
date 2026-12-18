@@ -1,0 +1,22 @@
+Astronomy Engine 2.1.19
+Copyright (c) 2019-2023 Don Cross <cosinekitty@gmail.com>
+https://github.com/cosinekitty/astronomy
+
+astronomy-2.1.19.mjs is the unchanged browser module, including the MIT
+license and copyright notice at its head, distributed at
+https://github.com/uwarring82/moon-twin/blob/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9/explorer/vendor/astronomy-2.1.19.mjs
+SHA-256 0f021819610b1f9e2b88720a4a5d5cb2a85243793cf3f7a767c2cf27510f8e85
+
+Live Earth camera
+Copyright (c) 2026 Earth Phases contributors, MIT
+https://github.com/uwarring82/earth-phases/blob/main/LICENSE
+
+../live-geometry.mjs implements the calculation in geocentric equatorial
+J2000 coordinates. Its site, time and projection conventions follow the
+Earth Phases calendar and are tested against the published daily vectors
+and the following pinned Moon Twin model by Ulrich Warring and contributors.
+https://github.com/uwarring82/moon-twin/blob/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9/explorer/ephemeris.mjs
+https://github.com/uwarring82/earth-phases/blob/main/tools/forecast.mjs
+https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html
+
+Moon Twin original code is neither bundled nor relicensed here.

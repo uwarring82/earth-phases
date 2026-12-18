@@ -4,27 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#222223">
-  <title>Live Earth · GOES satellite images | Earth Phases</title>
-  <meta name="description" content="View GOES-East and GOES-West in Gold on graphite or original GeoColor. Compare the current UTC clock with the satellite scan time.">
+  <title>Live Earth · Apollo 11, Tranquility Base | Earth Phases</title>
+  <meta name="description" content="Simulate Earth from the Apollo 11 landing site at the current UTC. Follow its rotation, sunlight and recent satellite cloud patterns in Gold on graphite.">
   <link rel="icon" href="assets/orbit.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="live.js"></script>
 </head>
-<body class="satellite">
-  <!-- Map GeoColor brightness to marine shadows and silver highlights.
-       The metallic gradient and grain are applied only in the print view. -->
-  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <filter id="marine" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-        <feColorMatrix type="saturate" values="0"/>
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues=".005 .018 .045 .125 .35 .63 .825 .95 1"/>
-          <feFuncG type="table" tableValues=".058 .095 .137 .196 .37 .63 .825 .95 1"/>
-          <feFuncB type="table" tableValues=".135 .205 .275 .355 .47 .66 .845 .955 1"/>
-        </feComponentTransfer>
-      </filter>
-    </defs>
-  </svg>
+<body class="live">
   <header>
     <a class="home" href="./"><img src="assets/orbit.svg" width="44" alt="">Earth Phases</a>
     <nav><a href="./">2027 calendar</a><a class="wide" href="history.html">Design history</a><a class="wide" href="sources.html">Sources</a></nav>
@@ -33,46 +19,48 @@
     <div class="intro">
       <div class="kicker" id="edition">III — Gold on graphite</div>
       <h1>Live Earth</h1>
+      <p class="site">Simulated from Tranquility Base · Apollo 11</p>
       <div class="clock">Now <time id="now" aria-live="off"></time></div>
     </div>
     <figure>
-      <a id="raw" target="_blank" rel="noopener" aria-label="Open the original full-resolution GeoColor image">
-        <img id="image" alt="Latest GOES-East GeoColor full disk" hidden>
-      </a>
-      <div id="placeholder">Awaiting satellite image</div>
-      <figcaption>
-        <div class="switch finish" role="group" aria-label="Image style">
-          <button data-style="gold" aria-pressed="true">Gold on graphite</button>
-          <button data-style="original" aria-pressed="false">Original GeoColor</button>
-        </div>
+      <div id="disk">
+        <canvas id="image" role="img" aria-label="Earth seen from the Apollo 11 landing site with local zenith up"></canvas>
+        <div id="placeholder">Preparing the globe…</div>
+      </div>
+      <figcaption class="finish" role="group" aria-label="Globe finish">
+        <button data-style="gold" aria-pressed="true">Gold on graphite</button>
+        <button data-style="natural" aria-pressed="false">Natural colour</button>
       </figcaption>
     </figure>
-    <section aria-label="Satellite observation">
-      <div class="switch" role="group" aria-label="Satellite viewpoint">
-        <button data-goes="19" aria-pressed="true">GOES-East</button>
-        <button data-goes="18" aria-pressed="false">GOES-West</button>
+    <section aria-label="Simulation from the lunar surface">
+      <dl>
+        <div><dt>Illuminated</dt><dd id="fraction">–</dd></div>
+        <div><dt>Altitude</dt><dd id="altitude">–</dd></div>
+        <div><dt>Azimuth</dt><dd id="azimuth">–</dd></div>
+      </dl>
+      <div class="weather">
+        <label><input id="clouds" type="checkbox" checked> Satellite clouds</label>
+        <a id="source" hidden target="_blank" rel="noopener noreferrer">IR map <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       </div>
       <div aria-live="polite">
-        <h2 id="region">The Americas</h2>
-        <div class="kicker" id="feed">Satellite observation</div>
-        <time id="scan"></time>
-        <p id="status">Requesting the latest NOAA image…</p>
+        <div id="composite" hidden>Composite <time id="scan" hidden></time></div>
+        <p id="status">Checking the latest infrared composite…</p>
       </div>
-      <div class="actions">
-        <button id="refresh" class="primary">Refresh</button>
-        <a id="source" href="https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19" target="_blank" rel="noopener">View at NOAA&nbsp;<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
-      </div>
-      <a id="compare" hidden target="_blank" rel="noopener">View from the Moon at scan time&nbsp;<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      <a id="compare" hidden target="_blank" rel="noopener">Open this instant in Moon Twin <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       <details class="note">
-        <summary>About the image and times</summary>
-        <p>Gold on graphite gives the latest GeoColor image a metallic finish. Choose Original GeoColor to see the same scan in its source colours. The satellite looks at Earth from orbit. The 2027 calendar simulates the view from the Moon.</p>
-        <p>Now uses your device clock. Scan time comes from NOAA’s filename. We check for new images every ten minutes while this page is visible. NOAA hosts the feed separately and service may be interrupted.</p>
-        <p>GeoColor combines visible light by day with infrared imagery by night. City lights come from a fixed map.</p>
+        <summary>How the simulation works</summary>
+        <p>The globe shows Earth from Eagle (0.67416° N, 23.47314° E). Up points towards the local zenith. Azimuth runs clockwise from lunar north. Earth’s equator can appear nearly vertical.</p>
+        <p>Every five seconds we use your device clock to calculate Earth’s rotation, the direction of sunlight and the day–night boundary. Rotation includes light travel time. The illuminated fraction describes the phase. During a solar eclipse we also approximate the Moon’s shadow on Earth.</p>
+        <p>Frame <time id="frame"></time> · <span id="distance"></span> to Earth’s centre. Both finishes use the same geometry and fixed land and city-light maps. Colours and brightness are illustrative.</p>
+        <p>The cloud time is the nominal UTC of a three-hourly EUMETSAT infrared composite. Individual scans can differ in age. Bright, cold areas suggest high cloud. Low clouds may be missed, cold ground can appear cloudy and polar coverage has gaps.</p>
+        <p>While visible, the page checks every 15 minutes. Unobserved regions and composites older than six hours receive no cloud overlay. A gap does not imply clear skies.</p>
+        <p>Day and night maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope / INOVE</a> based on NASA imagery, resized, projected and relit under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="vendor/NOTICE.txt">Astronomy Engine and camera credits</a>.</p>
       </details>
+      <noscript>Enable JavaScript for the live simulation.</noscript>
     </section>
   </main>
   <footer>
-    <p>GeoColor by <a id="credit" href="https://www.star.nesdis.noaa.gov/GOES/fulldisk_band.php?band=GEOCOLOR&amp;sat=G19">CIRA/NOAA</a> · For outreach and education</p>
+    <p>Tranquility Base <span id="credit" hidden>· Contains modified <a href="https://view.eumetsat.int/productviewer/productDetails/mumi:worldcloudmap_ir108">EUMETSAT</a> data <span id="year"></span></span></p>
     <a href="./">Return to the 2027 calendar</a>
   </footer>
 </body>
