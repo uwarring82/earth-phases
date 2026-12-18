@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#222223">
   <title>Live Earth · Apollo 11, Tranquility Base | Earth Phases</title>
-  <meta name="description" content="Simulate Earth from the Apollo 11 landing site at the current UTC. Follow its rotation, sunlight and recent satellite cloud patterns in Gold on graphite.">
+  <meta name="description" content="Simulate Earth from the Apollo 11 landing site at the current UTC. Follow its rotation, sunlight and recent satellite cloud patterns in three metallic finishes.">
   <link rel="icon" href="assets/orbit.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="live.js"></script>
@@ -13,13 +13,13 @@
 <body class="live">
   <header>
     <a class="home" href="./"><img src="assets/orbit.svg" width="44" alt="">Earth Phases</a>
-    <nav><a href="./">2027 calendar</a><a class="wide" href="history.html">Design history</a><a class="wide" href="sources.html">Sources</a></nav>
+    <nav><a href="./">2027 calendar</a></nav>
   </header>
   <main>
     <div class="intro">
       <div class="kicker" id="edition">III — Gold on graphite</div>
       <h1>Live Earth</h1>
-      <p class="site">Simulated from Tranquility Base · Apollo 11</p>
+      <p class="site">Simulated from Tranquility Base · Apollo&nbsp;11</p>
       <div class="clock">Now <time id="now" aria-live="off"></time></div>
     </div>
     <figure>
@@ -28,8 +28,9 @@
         <div id="placeholder">Preparing the globe…</div>
       </div>
       <figcaption class="finish" role="group" aria-label="Globe finish">
-        <button data-style="gold" aria-pressed="true">Gold on graphite</button>
-        <button data-style="natural" aria-pressed="false">Natural colour</button>
+        <button data-style="marine" aria-pressed="false"><span>I</span> <span>Gold on marine</span></button>
+        <button data-style="silver" aria-pressed="false"><span>II</span> <span>Silver on marine</span></button>
+        <button data-style="gold" aria-pressed="true"><span>III</span> <span>Gold on graphite</span></button>
       </figcaption>
     </figure>
     <section aria-label="Simulation from the lunar surface">
@@ -37,31 +38,36 @@
         <div><dt>Illuminated</dt><dd id="fraction">–</dd></div>
         <div><dt>Altitude</dt><dd id="altitude">–</dd></div>
         <div><dt>Azimuth</dt><dd id="azimuth">–</dd></div>
+        <div><dt>Distance <span>to Earth’s centre</span></dt><dd id="distance">–</dd></div>
       </dl>
       <div class="weather">
         <label><input id="clouds" type="checkbox" checked> Satellite clouds</label>
-        <a id="source" hidden target="_blank" rel="noopener noreferrer">IR map <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       </div>
       <div aria-live="polite">
         <div id="composite" hidden>Composite <time id="scan" hidden></time></div>
         <p id="status">Checking the latest infrared composite…</p>
       </div>
-      <a id="compare" hidden target="_blank" rel="noopener">Open this instant in Moon Twin <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
-      <details class="note">
-        <summary>How the simulation works</summary>
-        <p>The globe shows Earth from Eagle (0.67416° N, 23.47314° E). Up points towards the local zenith. Azimuth runs clockwise from lunar north. Earth’s equator can appear nearly vertical.</p>
-        <p>Every five seconds we use your device clock to calculate Earth’s rotation, the direction of sunlight and the day–night boundary. Rotation includes light travel time. The illuminated fraction describes the phase. During a solar eclipse we also approximate the Moon’s shadow on Earth.</p>
-        <p>Frame <time id="frame"></time> · <span id="distance"></span> to Earth’s centre. Both finishes use the same geometry and fixed land and city-light maps. Colours and brightness are illustrative.</p>
-        <p>The cloud time is the nominal UTC of a three-hourly EUMETSAT infrared composite. Individual scans can differ in age. Bright, cold areas suggest high cloud. Low clouds may be missed, cold ground can appear cloudy and polar coverage has gaps.</p>
+      <p id="credit" hidden>Contains modified EUMETSAT data <span id="year"></span></p>
+      <details class="note" id="live-reading">
+        <summary>Sources and further reading</summary>
+        <div class="references">
+          <a href="sources.html">Calendar sources</a>
+          <a href="history.html">Design history</a>
+          <a id="compare" hidden target="_blank" rel="noopener">Open in Moon Twin <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+          <a id="source" hidden target="_blank" rel="noopener noreferrer">Infrared map <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+        </div>
+        <h2>View from Eagle</h2>
+        <p>Frame <time id="frame"></time>. The distance runs from the Apollo 11 landing site (0.67416° N, 23.47314° E) to Earth’s centre. Up points towards the local zenith. Azimuth runs clockwise from lunar north.</p>
+        <p>Every five seconds the simulation uses your device clock to calculate Earth’s rotation and the day–night boundary. Rotation includes light travel time. The percentage shows the geometric phase. During a solar eclipse we also approximate the Moon’s shadow on Earth.</p>
+        <h2>Satellite clouds</h2>
+        <p>The cloud time is the nominal UTC of the three-hourly <a href="https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108">EUMETSAT infrared composite</a>. Individual scans can differ in age. Bright, cold areas suggest high cloud. Low clouds may be missed, cold ground can appear cloudy and polar coverage has gaps.</p>
         <p>While visible, the page checks every 15 minutes. Unobserved regions and composites older than six hours receive no cloud overlay. A gap does not imply clear skies.</p>
+        <h2>Maps and credits</h2>
+        <p>All three finishes use the same geometry and fixed land and city-light maps. Colours and brightness are illustrative.</p>
         <p>Day and night maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope / INOVE</a> based on NASA imagery, resized, projected and relit under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="vendor/NOTICE.txt">Astronomy Engine and camera credits</a>.</p>
       </details>
       <noscript>Enable JavaScript for the live simulation.</noscript>
     </section>
   </main>
-  <footer>
-    <p>Tranquility Base <span id="credit" hidden>· Contains modified <a href="https://view.eumetsat.int/productviewer/productDetails/mumi:worldcloudmap_ir108">EUMETSAT</a> data <span id="year"></span></span></p>
-    <a href="./">Return to the 2027 calendar</a>
-  </footer>
 </body>
 </html>

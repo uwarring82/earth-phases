@@ -36,7 +36,9 @@ export function sample(map, u, v, result) {
 
 const clamp = t => Math.max(0, Math.min(1,t));
 
-export function render(frame, image, surface, clouds, gold) {
+export function render(frame, image, surface, clouds, style) {
+  const graphite = style === 'gold', silver = style === 'silver';
+  if (!graphite && !silver && style !== 'marine') throw Error('Unknown globe finish');
   const {width:size, data} = image;
   const {light, pole, prime} = frame;
   const east = cross(pole, prime);
@@ -66,11 +68,11 @@ export function render(frame, image, surface, clouds, gold) {
       const night = (1-day)*(1+rim*.8);
       const mist = (1-day)*cloud;
       const k = (j*size+i)*4;
-      if (gold) {
+      const land = (ground[0]+ground[1]+ground[2])/765;
+      if (graphite) {
         // Silver at the left of the print, gold at the right. Deep marine night
         // and warm pinpoints are independent of this dayside pigment gradient.
         const foil = clamp(.51+.84*x-.30*y);
-        const land = (ground[0]+ground[1]+ground[2])/765;
         const ink = (.44+.62*land)*(1-.77*ocean);
         const tone = lit*((1-cloud)*ink+cloud*1.14+.24*rim);
         const sea = (1-cloud)*ocean*lit;
@@ -78,10 +80,18 @@ export function render(frame, image, surface, clouds, gold) {
         data[k+1] = tone*(231-38*foil)+sea*28+night*17+mist*37+city*246;
         data[k+2] = tone*(249-153*foil)+sea*70+night*34+mist*51+city*122;
       } else {
-        const base = (1-cloud)*lit, sky = cloud*lit, haze = rim*day;
-        data[k]   = ground[0]*base*1.06       +sky*255+haze*42 +night*4 +mist*22+city*300;
-        data[k+1] = (ground[1]*1.13+20*ocean)*base+sky*263+haze*95 +night*11+mist*27+city*218;
-        data[k+2] = (ground[2]*1.13+37*ocean)*base+sky*274+haze*158+night*23+mist*35+city*116;
+        // The marine studies use one foil for land, cool silver for cloud
+        // bands and a quieter graphite night. Vary sheen across the print.
+        const streak = Math.max(0, 1-Math.abs(x-.36*y+.27)*2.5);
+        const sheen = .97 + .24*streak*streak;
+        const foil = lit*sheen*(1-cloud)*(1-ocean)*(.83+.38*land);
+        const sea = lit*(1-cloud)*ocean;
+        const frost = lit*(sheen*cloud*1.12+rim*(.04+.18*ocean));
+        const ink = night*(silver ? .86 : 1);
+        const lights = city*(silver ? .66 : .81);
+        data[k]   = foil*(silver ? 222 : 266)+sea*21+frost*220+ink*38+mist*17+lights*295;
+        data[k+1] = foil*(silver ? 229 : 200)+sea*54+frost*234+ink*40+mist*20+lights*212;
+        data[k+2] = foil*(silver ? 243 : 105)+sea*99+frost*252+ink*45+mist*25+lights*99;
       }
       data[k+3] = 255;
     }

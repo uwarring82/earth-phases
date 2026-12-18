@@ -24,9 +24,9 @@ const size = 161;
 const blank = {width:1, height:1, data:[16,16,16,0]};
 const frame = {pole:[0,1,0], prime:[0,0,1], light:[0,0,1],
                moon:[0,0,-380000], sunDistance:150000000};
-function draw(camera, surface, clouds, gold) {
+function draw(camera, surface, clouds, style) {
   const image = {width:size, height:size, data:new Uint8ClampedArray(size*size*4)};
-  render(camera, image, surface, clouds, gold);
+  render(camera, image, surface, clouds, style);
   return new Uint32Array(image.data.buffer); // whole-pixel equality only
 }
 
@@ -43,16 +43,16 @@ function marker(scale, channels) {
 const land = marker(1,4), cloud = marker(2,1);
 const black = {width:1, height:1, data:[0,0,0,0]};
 const offset = Math.sqrt(3)/4; // cos(30°) sin(30°)
-for (const gold of [false,true]) {
-  const base = draw(frame, black, null, gold);
+for (const style of ['marine', 'silver', 'gold']) {
+  const base = draw(frame, black, null, style);
   for (const [pole, x, y] of [[[0,1,0], offset, .5], [[1,0,0], .5, -offset]]) {
     for (const [surface, weather] of [[land,null], [black,cloud]]) {
-      const pixels = draw({...frame,pole}, surface, weather, gold);
+      const pixels = draw({...frame,pole}, surface, weather, style);
       const index = Math.floor((1-y)*size/2)*size + Math.floor((1+x)*size/2);
       assert.notEqual(pixels[index], base[index], 'Expected Earth-fixed landmark');
       assert.equal(pixels[pixels.length-1-index], base[pixels.length-1-index]);
       // Rotating the prime meridian 90° hides the landmark on the far side.
-      assert.deepEqual(draw({...frame,prime:[1,0,0]}, surface, weather, gold), base);
+      assert.deepEqual(draw({...frame,prime:[1,0,0]}, surface, weather, style), base);
     }
   }
 
@@ -60,8 +60,8 @@ for (const gold of [false,true]) {
   // Allow for the narrow twilight transition and pixel sampling at the limb.
   const bright = {width:1, height:1, data:[200,200,200,0]};
   for (const light of [[1,0,0],[0,.8,-.6],[0,-.8,.6]]) {
-    const darkMap = draw({...frame,light}, blank, null, gold);
-    const brightMap = draw({...frame,light}, bright, null, gold);
+    const darkMap = draw({...frame,light}, blank, null, style);
+    const brightMap = draw({...frame,light}, bright, null, style);
     let disk = 0, lit = 0;
     for (let k=0; k<darkMap.length; k++) {
       const x = (2*(k%size)+1)/size-1, y = 1-(2*Math.floor(k/size)+1)/size;
@@ -79,4 +79,16 @@ for (const gold of [false,true]) {
     assert.ok(Math.abs(lit/disk - (1+light[2])/2) < .016);
   }
 }
+// All three prints use the same test point in broad daylight and at night.
+function rgb(style, facing) {
+  const image = {width:1, data:new Uint8ClampedArray(4)};
+  render({...frame, light:[0,0,facing]}, image, blank, null, style);
+  return image.data.slice(0,3);
+}
+const [r,g,b] = rgb('marine',1);
+assert.ok(r > g && g > b, 'Gold land on marine');
+const argent = rgb('silver',1);
+assert.ok(Math.max(...argent) - Math.min(...argent) < 30, 'Silver land on marine');
+assert.ok(rgb('gold',-1)[2] > 4*rgb('gold',-1)[0], 'Marine night on graphite');
+
 console.log('Live rendering passed map alignment, seam, pole, illumination and cloud-age checks.');
