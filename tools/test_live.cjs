@@ -23,11 +23,12 @@ async function check(browser) {
   });
   const stamp = '2026-12-31T21:00:00Z';
   const headers = {'Access-Control-Allow-Origin':'*'};
-  let fail = false, catalogues = 0;
+  let fail = false, catalogues = 0, textures = 0;
   const maps = [];
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.protocol==='blob:') return route.continue(); // WebKit exposes local image decoding.
+    if (url.pathname.startsWith('/assets/live/')) textures++;
     if (url.origin==='https://earth.test')
       return route.fulfill({path:path.join(__dirname,'../docs',url.pathname)});
     if (url.origin!=='https://view.eumetsat.int') return route.abort();
@@ -49,8 +50,25 @@ async function check(browser) {
   await page.clock.install({time:new Date('2026-12-31T23:59:50Z')});
   await page.clock.pauseAt(new Date(start));
   await page.goto('https://earth.test/live.html');
-  await page.locator('#source[href]').waitFor();
+  await page.locator('#source[href]').waitFor({state:'attached'});
   await page.locator('#placeholder').waitFor({state:'hidden'});
+
+  // The live controls stay visible. Reading links are opt-in, also on mobile.
+  const reading = page.locator('details#live-reading');
+  const summary = reading.locator('summary');
+  const readingLinks = reading.locator('#source, #compare, [href="history.html"], [href="sources.html"]');
+  assert.equal(await readingLinks.count(),4);
+  assert.equal(await reading.evaluate(node => node.open),false);
+  assert.equal(await reading.getByRole('link').count(),0);
+  assert.equal(await page.isVisible('#clouds'),true);
+  assert.equal(await page.isVisible('#scan'),true);
+  assert.equal(await page.isVisible('#distance'),true);
+  await summary.press('Enter');
+  for (const link of await readingLinks.all()) assert.equal(await link.isVisible(),true);
+  assert.ok(await reading.getByRole('link',{name:/\S/}).count() >= 4);
+  await summary.click();
+  assert.equal(await reading.getByRole('link').count(),0);
+  await summary.click();
   assert.equal(maps.length,1);
   assert.equal(maps[0].searchParams.get('layers'),'mumi:worldcloudmap_ir108');
   assert.equal(maps[0].searchParams.get('bbox'),'-90,-180,90,180');
@@ -71,6 +89,7 @@ async function check(browser) {
     assert.equal(await page.innerText('#fraction'),(100*view.fraction).toFixed(1)+'%');
     assert.equal(await page.innerText('#altitude'),view.altitude.toFixed(1)+'°');
     assert.equal(await page.innerText('#azimuth'),view.azimuth.toFixed(1)+'°');
+    assert.equal(await page.innerText('#distance'),Math.round(view.distance).toLocaleString('en-GB')+' km');
     return time.getTime();
   };
   assert.equal(await frame(),Date.parse(start));
@@ -83,15 +102,32 @@ async function check(browser) {
     ctx.drawImage(image,0,0,16,16);
     return tile.toDataURL();
   });
-  const style = () => page.getAttribute('button[data-style][aria-pressed=true]','data-style');
-  assert.equal(await style(),'gold');
+  const finishes = {
+    marine:'I — Gold on marine',
+    silver:'II — Silver on marine',
+    gold:'III — Gold on graphite'
+  };
+  const buttons = page.locator('button[data-style]');
+  assert.deepEqual(await buttons.evaluateAll(nodes => nodes.map(b => b.dataset.style)),Object.keys(finishes));
+  assert.equal(await page.getByRole('button',{name:/natural colou?r/i}).count(),0);
+  const selected = page.locator('button[data-style][aria-pressed=true]');
+  assert.equal(await selected.getAttribute('data-style'),'gold');
   const gold = await disk();
-  await page.click('button[data-style=natural]');
-  assert.equal(await style(),'natural');
-  assert.notEqual(await disk(),gold);
-  await page.click('button[data-style=gold]');
+  const samples = new Set();
+  for (const [style,label] of Object.entries(finishes)) {
+    await page.click('button[data-style='+style+']');
+    assert.equal(await selected.getAttribute('data-style'),style);
+    assert.equal(await page.getAttribute('html','data-style'),style);
+    assert.equal(await page.textContent('#edition'),label);
+    assert.equal(await frame(),Date.parse(start));
+    assert.equal(Date.parse(await page.getAttribute('#scan','datetime')),Date.parse(stamp));
+    samples.add(await disk());
+  }
+  assert.equal(samples.size,3,'Each finish should render a distinct globe');
   assert.equal(await disk(),gold);
+  assert.equal(textures,2);
   assert.equal(catalogues,1);
+  assert.equal(maps.length,1);
   await page.uncheck('#clouds');
   assert.equal(await page.isVisible('#scan'),false);
   assert.equal(await page.isVisible('#source'),false);
@@ -106,6 +142,11 @@ async function check(browser) {
   assert.equal(Date.parse(await page.getAttribute('#now','datetime')),Date.parse('2027-01-01T00:00:01Z'));
   assert.equal(Date.parse(await page.getAttribute('#scan','datetime')),Date.parse(stamp));
   assert.equal(await frame(),Date.parse(start),'The 1 Hz clock should not retimestamp a 5 s frame');
+  // Switching finishes between ticks must repaint the same frame, even across midnight.
+  await page.click('button[data-style=silver]');
+  assert.equal(await frame(),Date.parse(start));
+  await page.click('button[data-style=gold]');
+  assert.equal(await disk(),gold);
   await page.clock.runFor(3000);
   assert.equal(await frame(),Date.parse('2027-01-01T00:00:04Z'));
 

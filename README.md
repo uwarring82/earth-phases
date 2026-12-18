@@ -25,7 +25,15 @@ The lunar-gray QR codes and their clickable equivalents open [Moon Twin’s surf
 
 ## Live Earth
 
-[Live Earth](https://uwarring82.github.io/earth-phases/live.html) simulates the view from **Tranquility Base, Apollo 11**. It opens in **III — Gold on graphite**. Switch to **Natural colour** to see the same geometry in the surface map’s colours. The top of the globe points towards the observer’s zenith, so Earth’s north pole can appear near the side of the disk.
+[Live Earth](https://uwarring82.github.io/earth-phases/live.html) simulates the view from **Tranquility Base, Apollo 11**. It opens in **III — Gold on graphite**. Choose a finish beneath the globe to compare the same frame and cloud map.
+
+| Finish | Appearance |
+| --- | --- |
+| I — Gold on marine | Gold continents, silver clouds and a graphite night against deep marine blue. |
+| II — Silver on marine | Silver continents and clouds, a dark graphite night and subdued gold city lights. |
+| III — Gold on graphite | A silver-to-gold dayside and a marine-blue night with gold city lights on a graphite background. |
+
+The top of the globe points towards the observer’s zenith, so Earth’s north pole can appear near the side of the disk. **Distance to Earth’s centre** is the geometric distance from the Apollo 11 site in kilometres, rounded to the nearest kilometre. **Sources and further reading** opens the simulation notes, design history, credits, Moon Twin comparison and the infrared map when available.
 
 **Now** is the device clock in UTC, updated every second. The [camera](docs/live-geometry.mjs) and [renderer](docs/live-render.mjs) recompute the globe every five seconds while visible. Earth turns at its light-time-corrected orientation. The Sun sets the day–night boundary. The Moon Twin link uses the UTC of the rendered frame. The [eclipse model](docs/live-shadow.mjs) approximates the Moon’s shadow on a spherical Earth using the overlap of uniform solar and lunar disks. The percentage is the geometric phase, independent of eclipse darkening.
 

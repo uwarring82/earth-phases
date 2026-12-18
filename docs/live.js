@@ -16,9 +16,9 @@ function showTime(id, date, format=clock) {
   $(id).textContent = format.format(date)+' UTC';
 }
 
-let surface, image, clouds, request, checked, lastFrame;
+let surface, image, clouds, request, checked, lastFrame, view;
 function draw(date) {
-  const view = earthAt(date);
+  view = earthAt(date);
   lastFrame = +date;
   $('fraction').textContent = (100*view.fraction).toFixed(1)+'%';
   $('altitude').textContent = view.altitude.toFixed(1)+'°';
@@ -27,13 +27,18 @@ function draw(date) {
   showTime('frame', date);
   $('compare').href = 'https://uwarring82.github.io/moon-twin/surface.html?time='+date.toISOString()+'&target=Earth';
   $('compare').hidden = false;
-  if (!surface) return;
+  paint();
+}
+
+// Finishes share a single observation, including the cloud timestamp.
+function paint() {
+  if (!surface || !view) return;
   const size = Math.max(480, Math.min(960, Math.round(canvas.clientWidth*devicePixelRatio*1.25)));
   if (image?.width !== size) {
     canvas.width = canvas.height = size;
     image = ctx.createImageData(size, size);
   }
-  render(view, image, surface, clouds, document.documentElement.dataset.style==='gold');
+  render(view, image, surface, clouds, document.documentElement.dataset.style);
   ctx.putImageData(image, 0, 0);
   $('placeholder').hidden = true;
 }
@@ -102,8 +107,10 @@ for (const button of styles) button.onclick = () => {
   const style = button.dataset.style;
   document.documentElement.dataset.style = style;
   for (const b of styles) b.setAttribute('aria-pressed', String(b === button));
-  $('edition').textContent = style==='gold' ? 'III — Gold on graphite' : 'Natural colour';
-  tick(true);
+  $('edition').textContent = [...button.children].map(part => part.textContent).join(' — ');
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
+  paint();
 };
 
 document.addEventListener('visibilitychange', () => tick(true));
