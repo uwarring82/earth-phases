@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 import json
 from math import asin, degrees, isclose
 from pathlib import Path
+import subprocess
 import zipfile
 
 from PIL import Image
@@ -100,6 +101,13 @@ class LocalLinks(HTMLParser):
             if k in ("src","href") and not v.startswith(("https://","#")):
                 assert (Path("docs")/v.split("#")[0]).exists(), v
 
+
+for case in ("geometry", "shadow", "render"):
+    subprocess.run(["node", f"tools/test_live_{case}.mjs"], check=True)
+for layer in ("daymap", "nightmap"):
+    with Image.open(f"docs/assets/live/{layer}.webp") as im:
+        assert im.size == (3072, 1536)
+        im.load()
 
 for path in Path("docs").glob("*.html"):
     LocalLinks().feed(path.read_text())

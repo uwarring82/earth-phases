@@ -25,23 +25,23 @@ The lunar-gray QR codes and their clickable equivalents open [Moon Twin’s surf
 
 ## Live Earth
 
-[Live Earth](https://uwarring82.github.io/earth-phases/live.html) opens in **III — Gold on graphite**. A browser filter maps GeoColor brightness to marine shadows and silver highlights, with a gold gradient and fine grain over the disk. This finish is illustrative. Select **Original GeoColor** for the same scan with its full margins and labels, or open the disk to see NOAA’s full-resolution JPEG. Switching finishes does not fetch another image.
+[Live Earth](https://uwarring82.github.io/earth-phases/live.html) simulates the view from **Tranquility Base, Apollo 11**. It opens in **III — Gold on graphite**. Switch to **Natural colour** to see the same geometry in the surface map’s colours. The top of the globe points towards the observer’s zenith, so Earth’s north pole can appear near the side of the disk.
 
-**Now** shows the device clock in UTC, updated every second. **Scan** shows the UTC encoded in the satellite filename. Only the scan time sets the Moon Twin comparison. If NOAA supplies only an undated image, the clock keeps running and the comparison stays hidden.
+**Now** is the device clock in UTC, updated every second. The [camera](docs/live-geometry.mjs) and [renderer](docs/live-render.mjs) recompute the globe every five seconds while visible. Earth turns at its light-time-corrected orientation. The Sun sets the day–night boundary. The Moon Twin link uses the UTC of the rendered frame. The [eclipse model](docs/live-shadow.mjs) approximates the Moon’s shadow on a spherical Earth using the overlap of uniform solar and lunar disks. The percentage is the geometric phase, independent of eclipse darkening.
 
-CIRA/NOAA supplies full-disk imagery from [GOES-East](https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19) and [GOES-West](https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18). The browser checks the public ABI catalog for the newest dated 1808 px image every ten minutes while visible. If the last capture is over an hour old the page flags it. A refresh failure keeps the last successful image and timestamp for that satellite.
+**Satellite clouds** adds an optional, Earth-fixed layer from EUMETSAT’s [Geostationary Ring 10.8 µm infrared composite](https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108). The browser reads the [WMS catalogue](https://view.eumetsat.int/geoserver/mumi/worldcloudmap_ir108/ows?service=WMS&request=GetCapabilities&version=1.3.0) every 15 minutes while enabled and visible. It requests a dated, north-up world map when a new composite appears. **Composite** is the nominal UTC of this three-hourly product. Individual exposures can differ in age. The observed patterns stay fixed to the map between updates. The simulation makes no weather prediction.
 
-[GeoColor](https://www.star.nesdis.noaa.gov/GOES/fulldisk_band.php?band=GEOCOLOR&sat=G19) combines approximate daytime color and nighttime infrared with static lights. This Earth-orbit view is separate from the 2027 calendar. Follow the link on a live image to simulate its instant in Moon Twin. The feed requires internet access and may be interrupted. The images remain on NOAA’s servers under their source terms.
+The [cloud overlay](docs/live-clouds.mjs) estimates opacity from infrared image brightness with latitude-dependent suppression of cold ground. Cold surfaces can still resemble clouds, and warmer low clouds may be missed. Transparent polar gaps have no overlay. If the feed fails, the last image remains eligible for up to six hours from its nominal time. Otherwise the simulation continues without a cloud layer. Uncovered areas do not imply clear skies. The land and city lights are static. Only the optional cloud layer needs an external connection.
 
 ## Design credit
 
 The [Bethge Mondkalender](https://www.bethge.store/mondkalender-2027-phases-of-the-moon/509119/) inspired the daily sequence and changes of color. This independent calendar uses a lunar observing frame, orbital sight marks, rendered terrestrial maps and a Monday-first grid. No Bethge images, templates or logos are included. The [history](https://uwarring82.github.io/earth-phases/history.html) follows the 2017 anniversary edition, the [2026 Gmund Award](https://www.gmund.com/en_int/magazine/make-your-work-famous-the-winners-have-been-announced/) and the 2027 edition. No affiliation or endorsement is implied.
 
-## Method
+## Calendar method
 
 The [NASA lunar module coordinates](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html) are 0.67416° N, 23.47314° E. [Moon Twin at short commit hash 475b3bd](https://github.com/uwarring82/moon-twin/blob/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9/explorer/ephemeris.mjs) places the observer on a 1737.4 km sphere. Its skyAt routine uses [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy) and evaluates Earth orientation at emission time. The assumed Earth radius is 6378.137 km. The projected local zenith points up in each picture. Earth’s north can point sideways.
 
-At **12:00 UTC** each day the [forecast](tools/forecast.mjs) records topocentric geometry. If the light vector points from Earth to the Sun and the positive camera z axis points to the observer, the illuminated fraction is (1 + light_z) / 2. The [renderer](tools/globes.py) samples equirectangular maps on an orthographic sphere. Disk sizes are normalized for comparison. Rotation and the direction of sunlight come from the simulation. The cloud and city-light maps are static. Color, brightness, atmospheric glow and the decorative stars are illustrative. No predicted weather, terrain occultation or eclipse shadow appears on the globe.
+At **12:00 UTC** each day the [forecast](tools/forecast.mjs) records topocentric geometry. If the light vector points from Earth to the Sun and the positive camera z axis points to the observer, the illuminated fraction is (1 + light_z) / 2. The [renderer](tools/globes.py) samples equirectangular maps on an orthographic sphere. Disk sizes are normalized for comparison. Rotation and the direction of sunlight come from the simulation. The 2027 calendar uses static cloud and city-light maps. Color, brightness, atmospheric glow and the decorative stars are illustrative. No predicted weather, terrain occultation or eclipse shadow appears on the globe.
 
 The [event table](docs/data/events-2027.csv) uses solarAt to refine daily brackets of maxima (full), minima (new) and 50% crossings (first quarter when increasing, last when decreasing). Times are rounded to the nearest minute. The event names apply to the UTC day containing the event. The disk and percentage always refer to noon. Extrema need not reach exactly 0% or 100%. Lunar phases seen from Earth are approximately complementary. [USNO’s January dates](https://aa.usno.navy.mil/calculated/moon/phases?date=2026-08-12&format=p&nump=50&submit=Get+Data) provide a sanity check.
 
@@ -73,7 +73,7 @@ The release provides versioned HTTPS identifiers and open formats working toward
 
 Serve the checked-in site without a build step using `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open [localhost](http://127.0.0.1:8000/). The core calendar runs locally. External links require a connection.
 
-For the optional Live Earth browser test, run `node tools/test_live.cjs` with Playwright and its Chromium installed. Set `CHROMIUM_PATH` to use an existing Chromium executable. The test serves local files and synthetic scans offline, including an undated fallback and a UTC year boundary in a non-UTC time zone.
+The offline checks include the live camera against 365 daily records, JPL Horizons and 49 phase events, eclipse examples, map alignment and cloud age. For the optional Live Earth browser test, run `node tools/test_live.cjs` with Playwright and its Chromium installed. Set `CHROMIUM_PATH` to use an existing Chromium executable. Set `BROWSER=firefox` or `BROWSER=webkit` to test another installed engine. The test serves local files and synthetic infrared data offline, including a failed update, expiration and a UTC year boundary in a non-UTC time zone.
 
 To regenerate the release from the project root, use Python 3.12, Node.js 22 or newer and Poppler with pdftoppm. The initial fetch uses the public repositories and map provider. Substitute `python tools/inputs.py --moon-twin /path/to/clone` to read Moon Twin from local Git objects. Module and map hashes are checked before use.
 
@@ -85,6 +85,7 @@ python tools/inputs.py
 node tools/forecast.mjs
 python tools/horizons.py
 python tools/globes.py
+python tools/live_maps.py
 python tools/codes.py
 python tools/plates.py
 python tools/guide.py
@@ -93,7 +94,7 @@ python tools/scan.py
 python tools/manifest.py
 ```
 
-The cache and screen ZIP are in `tmp/`. The comparison reads the two frozen Horizons responses offline. Run `python tools/horizons.py --check` to verify the daily residuals and summary. After a full build, `tmp/earth-phases-textures.zip` contains the three credited maps. Pass `--maps-archive PATH` to inputs.py to restore them without the provider. The NOAA indexes measured 1,634,443 bytes for GOES-18 and 1,637,847 for GOES-19 on 15 December 2026. Sizes vary. If no dated scan is available, the fallback image carries no timestamp or comparison link. Font files ship locally. Compression, library versions and floating-point rounding can change output hashes on other systems. To check a fresh checkout without rebuilding, run `python tools/check.py` and `(cd docs && shasum -a 256 -c SHA256SUMS)`.
+The cache and screen ZIP are in `tmp/`. The comparison reads the two frozen Horizons responses offline. Run `python tools/horizons.py --check` to verify the daily residuals and summary. After a full build, `tmp/earth-phases-textures.zip` contains the three credited maps. Pass `--maps-archive PATH` to inputs.py to restore them without the provider. Font files ship locally. Compression, library versions and floating-point rounding can change output hashes on other systems. To check a fresh checkout without rebuilding, run `python tools/check.py` and `(cd docs && shasum -a 256 -c SHA256SUMS)`.
 
 ## Related
 
@@ -103,14 +104,17 @@ The cache and screen ZIP are in `tmp/`. The comparison reads the two frozen Hori
 
 | Paths | Terms |
 | --- | --- |
-| tools/, docs/*.js, stylesheet code and docs/assets/grain.svg | [MIT](LICENSES/MIT.txt) |
+| tools/, docs/*.js, docs/live-*.mjs, stylesheet code and docs/assets/grain.svg | [MIT](LICENSES/MIT.txt) |
 | Original numerical tables, metadata and derived residuals in docs/data/ | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | docs/data/horizons*.json | NASA/JPL Horizons responses with original notices |
 | Writing, preview, docs/assets/earth/, docs/assets/month/, docs/frames/ and docs/print/ | [CC BY 4.0](LICENSES/CC-BY-4.0.txt), with the credits below |
+| docs/assets/live/ | Day and night textures adapted under [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| docs/vendor/ | Astronomy Engine 2.1.19, MIT, [notice and module hash](docs/vendor/NOTICE.txt) |
 | docs/assets/fonts/ | SIL OFL 1.1, see bundled notices |
 
 - Original calendar software is [MIT licensed](LICENSE). Numerical tables and dataset metadata are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Original writing, layout, calendar plates and renders are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Earth Phases contributors and the texture authors. State any changes.
 - Map credit for reuse is **Solar System Scope / INOVE, Earth Day Map, Earth Clouds and Earth Night Map, based on NASA imagery, projected, composited and relit for Earth Phases 2027**. [Sources and license](https://www.solarsystemscope.com/textures/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Map hashes](tools/inputs.py)
+- For Live Earth, [live_maps.py](tools/live_maps.py) downsamples the verified day and night maps to WebP and retains the red channel for city lights. When satellite clouds are shown, the view contains modified EUMETSAT data from the year displayed. The browser requests these directly from [EUMETView](https://view.eumetsat.int/). No satellite composites are bundled.
 - [Chakra Petch](docs/assets/fonts/chakra-OFL.txt) and [Space Mono](docs/assets/fonts/space-OFL.txt) are from [Google Fonts](https://github.com/google/fonts) under SIL OFL 1.1.
 - Moon Twin is an external build input. Its original code is neither bundled nor relicensed. See [Moon Twin credits](https://uwarring82.github.io/moon-twin/docs/reuse.html). The comparison credits NASA/JPL Horizons. Third-party sources retain their respective terms.
