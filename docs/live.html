@@ -1,50 +1,78 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-style="gold">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060a11">
+  <meta name="theme-color" content="#222223">
   <title>Live Earth · GOES satellite images | Earth Phases</title>
-  <meta name="description" content="See the latest GOES-East and GOES-West GeoColor satellite observations with UTC scan times and compare a Moon Twin simulation at that instant.">
+  <meta name="description" content="View GOES-East and GOES-West in Gold on graphite or original GeoColor. Compare the current UTC clock with the satellite scan time.">
   <link rel="icon" href="assets/orbit.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="live.js"></script>
 </head>
 <body class="satellite">
+  <!-- Map GeoColor brightness to marine shadows and silver highlights.
+       The metallic gradient and grain are applied only in the print view. -->
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="marine" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".005 .018 .045 .125 .35 .63 .825 .95 1"/>
+          <feFuncG type="table" tableValues=".058 .095 .137 .196 .37 .63 .825 .95 1"/>
+          <feFuncB type="table" tableValues=".135 .205 .275 .355 .47 .66 .845 .955 1"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <header>
     <a class="home" href="./"><img src="assets/orbit.svg" width="44" alt="">Earth Phases</a>
     <nav><a href="./">2027 calendar</a><a class="wide" href="history.html">Design history</a><a class="wide" href="sources.html">Sources</a></nav>
   </header>
   <main>
+    <div class="intro">
+      <div class="kicker" id="edition">III — Gold on graphite</div>
+      <h1>Live Earth</h1>
+      <div class="clock">Now <time id="now" aria-live="off"></time></div>
+    </div>
     <figure>
-      <a id="raw" target="_blank" rel="noopener" aria-label="Open the full-resolution image">
+      <a id="raw" target="_blank" rel="noopener" aria-label="Open the original full-resolution GeoColor image">
         <img id="image" alt="Latest GOES-East GeoColor full disk" hidden>
       </a>
       <div id="placeholder">Awaiting satellite image</div>
-      <figcaption>GeoColor &nbsp; / &nbsp; CIRA/NOAA</figcaption>
+      <figcaption>
+        <div class="switch finish" role="group" aria-label="Image style">
+          <button data-style="gold" aria-pressed="true">Gold on graphite</button>
+          <button data-style="original" aria-pressed="false">Original GeoColor</button>
+        </div>
+      </figcaption>
     </figure>
-    <section>
-      <div class="kicker" id="feed">Satellite observation</div>
-      <h1>Live Earth</h1>
+    <section aria-label="Satellite observation">
       <div class="switch" role="group" aria-label="Satellite viewpoint">
         <button data-goes="19" aria-pressed="true">GOES-East</button>
         <button data-goes="18" aria-pressed="false">GOES-West</button>
       </div>
       <div aria-live="polite">
         <h2 id="region">The Americas</h2>
+        <div class="kicker" id="feed">Satellite observation</div>
         <time id="scan"></time>
         <p id="status">Requesting the latest NOAA image…</p>
       </div>
       <div class="actions">
         <button id="refresh" class="primary">Refresh</button>
-        <a id="source" href="https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19" target="_blank" rel="noopener">View at NOAA ↗</a>
+        <a id="source" href="https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19" target="_blank" rel="noopener">View at NOAA&nbsp;<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       </div>
-      <p class="note">NOAA hosts these Earth-orbit observations separately from the simulated calendar. Service may be interrupted. GeoColor combines visible light by day with infrared imagery by night. City lights come from a fixed map. The page checks every ten minutes while open.</p>
-      <a id="compare" hidden target="_blank" rel="noopener">Simulate this instant from the Moon ↗</a>
+      <a id="compare" hidden target="_blank" rel="noopener">View from the Moon at scan time&nbsp;<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      <details class="note">
+        <summary>About the image and times</summary>
+        <p>Gold on graphite gives the latest GeoColor image a metallic finish. Choose Original GeoColor to see the same scan in its source colours. The satellite looks at Earth from orbit. The 2027 calendar simulates the view from the Moon.</p>
+        <p>Now uses your device clock. Scan time comes from NOAA’s filename. We check for new images every ten minutes while this page is visible. NOAA hosts the feed separately and service may be interrupted.</p>
+        <p>GeoColor combines visible light by day with infrared imagery by night. City lights come from a fixed map.</p>
+      </details>
     </section>
   </main>
   <footer>
-    <p>GeoColor by <a href="https://www.star.nesdis.noaa.gov/GOES/fulldisk_band.php?band=GEOCOLOR&amp;sat=G19">CIRA/NOAA</a> · For outreach and education</p>
+    <p>GeoColor by <a id="credit" href="https://www.star.nesdis.noaa.gov/GOES/fulldisk_band.php?band=GEOCOLOR&amp;sat=G19">CIRA/NOAA</a> · For outreach and education</p>
     <a href="./">Return to the 2027 calendar</a>
   </footer>
 </body>

@@ -25,7 +25,11 @@ The lunar-gray QR codes and their clickable equivalents open [Moon Twin’s surf
 
 ## Live Earth
 
-[Live Earth](https://uwarring82.github.io/earth-phases/live.html) loads observed full-disk GeoColor imagery from [GOES-East](https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19) and [GOES-West](https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18). CIRA/NOAA provides the images. The browser checks the public ABI catalog for the newest dated 1808 px image every ten minutes while visible. UTC comes from the scan filename. If the last capture is over an hour old the page flags it. A refresh failure keeps the last successful image and timestamp for that satellite.
+[Live Earth](https://uwarring82.github.io/earth-phases/live.html) opens in **III — Gold on graphite**. A browser filter maps GeoColor brightness to marine shadows and silver highlights, with a gold gradient and fine grain over the disk. This finish is illustrative. Select **Original GeoColor** for the same scan with its full margins and labels, or open the disk to see NOAA’s full-resolution JPEG. Switching finishes does not fetch another image.
+
+**Now** shows the device clock in UTC, updated every second. **Scan** shows the UTC encoded in the satellite filename. Only the scan time sets the Moon Twin comparison. If NOAA supplies only an undated image, the clock keeps running and the comparison stays hidden.
+
+CIRA/NOAA supplies full-disk imagery from [GOES-East](https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19) and [GOES-West](https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18). The browser checks the public ABI catalog for the newest dated 1808 px image every ten minutes while visible. If the last capture is over an hour old the page flags it. A refresh failure keeps the last successful image and timestamp for that satellite.
 
 [GeoColor](https://www.star.nesdis.noaa.gov/GOES/fulldisk_band.php?band=GEOCOLOR&sat=G19) combines approximate daytime color and nighttime infrared with static lights. This Earth-orbit view is separate from the 2027 calendar. Follow the link on a live image to simulate its instant in Moon Twin. The feed requires internet access and may be interrupted. The images remain on NOAA’s servers under their source terms.
 
@@ -69,6 +73,8 @@ The release provides versioned HTTPS identifiers and open formats working toward
 
 Serve the checked-in site without a build step using `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open [localhost](http://127.0.0.1:8000/). The core calendar runs locally. External links require a connection.
 
+For the optional Live Earth browser test, run `node tools/test_live.cjs` with Playwright and its Chromium installed. Set `CHROMIUM_PATH` to use an existing Chromium executable. The test serves local files and synthetic scans offline, including an undated fallback and a UTC year boundary in a non-UTC time zone.
+
 To regenerate the release from the project root, use Python 3.12, Node.js 22 or newer and Poppler with pdftoppm. The initial fetch uses the public repositories and map provider. Substitute `python tools/inputs.py --moon-twin /path/to/clone` to read Moon Twin from local Git objects. Module and map hashes are checked before use.
 
 ```sh
@@ -97,7 +103,7 @@ The cache and screen ZIP are in `tmp/`. The comparison reads the two frozen Hori
 
 | Paths | Terms |
 | --- | --- |
-| tools/, docs/*.js and stylesheet code | [MIT](LICENSES/MIT.txt) |
+| tools/, docs/*.js, stylesheet code and docs/assets/grain.svg | [MIT](LICENSES/MIT.txt) |
 | Original numerical tables, metadata and derived residuals in docs/data/ | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | docs/data/horizons*.json | NASA/JPL Horizons responses with original notices |
 | Writing, preview, docs/assets/earth/, docs/assets/month/, docs/frames/ and docs/print/ | [CC BY 4.0](LICENSES/CC-BY-4.0.txt), with the credits below |

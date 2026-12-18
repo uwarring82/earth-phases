@@ -1,12 +1,30 @@
-// Take UTC from the ABI scan name, never from the browser's retrieval time.
+// Take the scan time from the ABI filename. Only the separate Now clock uses device time.
 const $ = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-goes]')];
-const clock = new Intl.DateTimeFormat('en-GB',{
-  day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'UTC'
-});
+const styles = [...document.querySelectorAll('button[data-style]')];
+const utc = {
+  day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit',
+  hourCycle:'h23', timeZone:'UTC'
+};
+const clock = new Intl.DateTimeFormat('en-GB',utc);
+const nowClock = new Intl.DateTimeFormat('en-GB',{...utc,second:'2-digit'});
 let satellite, current, controller, checked=0;
 const observations=new Map();
 const interval=600000;
+
+function updateClock() {
+  if (document.hidden) return;
+  const now=new Date();
+  $('now').dateTime=now.toISOString();
+  $('now').textContent=nowClock.format(now)+' UTC';
+}
+
+for (const button of styles) button.onclick=()=>{
+  const style=button.dataset.style;
+  document.documentElement.dataset.style=style;
+  for (const b of styles) b.ariaPressed=String(b===button);
+  $('edition').textContent=style==='gold'?'III — Gold on graphite':'Original GeoColor';
+};
 
 function latest(index,id) {
   const pattern=/href="((\d{4})(\d{3})(\d\d)(\d\d)_GOES(18|19)-ABI-FD-GEOCOLOR-1808x1808\.jpg)"/g;
@@ -47,7 +65,7 @@ function show() {
   }
   const iso=new Date(time).toISOString().replace('.000Z','Z');
   $('scan').dateTime=iso;
-  $('scan').textContent=clock.format(time)+' UTC';
+  $('scan').textContent='Scan · '+clock.format(time)+' UTC';
   $('compare').href='https://uwarring82.github.io/moon-twin/surface.html?time='+iso+'&target=Earth';
   $('compare').hidden=false;
   status();
@@ -140,9 +158,11 @@ function choose(id) {
   for (const b of buttons) b.ariaPressed=String(b.dataset.goes===id);
   $('region').textContent=id==='19'?'The Americas':'The Pacific';
   $('source').href='https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G'+id;
+  $('credit').href='https://www.star.nesdis.noaa.gov/GOES/fulldisk_band.php?band=GEOCOLOR&sat=G'+id;
   $('feed').textContent='Satellite observation  /  GOES-'+id;
   $('feed').classList.remove('delayed');
   $('image').hidden=$('compare').hidden=true;
+  $('compare').removeAttribute('href');
   $('raw').removeAttribute('href');
   $('scan').textContent='';
   $('scan').removeAttribute('datetime');
@@ -161,4 +181,7 @@ function tick() {
 }
 document.addEventListener('visibilitychange',tick);
 setInterval(tick,30000);
+document.addEventListener('visibilitychange',updateClock);
+setInterval(updateClock,1000);
+updateClock();
 choose('19');
