@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#222223">
   <title>Live Earth · Apollo 11, Tranquility Base | Earth Phases</title>
-  <meta name="description" content="Simulate Earth from the Apollo 11 landing site at the current UTC. Follow its rotation, sunlight and recent satellite cloud patterns in three metallic finishes.">
+  <meta name="description" content="Simulate Earth from the Apollo 11 landing site at the current UTC. Follow its rotation, sunlight, distance and phase cycle, with recent satellite cloud patterns.">
   <link rel="icon" href="assets/orbit.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/Jost-latin-wght.woff2" crossorigin>
   <script type="module" src="live.js"></script>
 </head>
 <body class="live">
@@ -17,9 +18,8 @@
   </header>
   <main>
     <div class="intro">
-      <div class="kicker" id="edition">III — Gold on graphite</div>
       <h1>Live Earth</h1>
-      <p class="site">Simulated from Tranquility Base · Apollo&nbsp;11</p>
+      <p class="site">Simulated from Tranquility Base, Apollo&nbsp;11</p>
       <div class="clock">Now <time id="now" aria-live="off"></time></div>
     </div>
     <figure>
@@ -27,27 +27,103 @@
         <canvas id="image" role="img" aria-label="Earth seen from the Apollo 11 landing site with local zenith up"></canvas>
         <div id="placeholder">Preparing the globe…</div>
       </div>
-      <figcaption class="finish" role="group" aria-label="Globe finish">
-        <button data-style="marine" aria-pressed="false"><span>I</span> <span>Gold on marine</span></button>
-        <button data-style="silver" aria-pressed="false"><span>II</span> <span>Silver on marine</span></button>
-        <button data-style="gold" aria-pressed="true"><span>III</span> <span>Gold on graphite</span></button>
+      <figcaption class="weather">
+        <div aria-live="polite">
+          <div id="composite" hidden>Cloud composite <time id="scan" hidden></time></div>
+          <p id="status">Checking the latest infrared composite…</p>
+        </div>
+        <p id="credit" hidden>Contains modified EUMETSAT data <span id="year"></span></p>
       </figcaption>
     </figure>
     <section aria-label="Simulation from the lunar surface">
-      <dl>
-        <div><dt>Illuminated</dt><dd id="fraction">–</dd></div>
-        <div><dt>Altitude</dt><dd id="altitude">–</dd></div>
-        <div><dt>Azimuth</dt><dd id="azimuth">–</dd></div>
-        <div><dt>Distance <span>to Earth’s centre</span></dt><dd id="distance">–</dd></div>
-      </dl>
-      <div class="weather">
-        <label><input id="clouds" type="checkbox" checked> Satellite clouds</label>
+      <div class="overview" role="group" aria-label="Earth now">
+        <p><span>Illuminated</span><b id="fraction">–</b><span class="sub" id="phase-name">–</span></p>
+        <p><span>Distance</span><b id="centre">–</b><span class="sub">centre to centre</span></p>
+        <p><span>Altitude</span><b id="altitude">–</b><span class="sub">Azimuth <span id="azimuth">–</span></span></p>
       </div>
-      <div aria-live="polite">
-        <div id="composite" hidden>Composite <time id="scan" hidden></time></div>
-        <p id="status">Checking the latest infrared composite…</p>
+      <div class="orbit" role="group" aria-labelledby="phase-title">
+        <div class="head"><h2 id="phase-title">Phase cycle</h2><p id="phase-day"></p></div>
+        <p class="lead" id="phase-trend"></p>
+        <div class="track" id="phase-track" aria-hidden="true"></div>
+        <table class="events" id="phases" aria-label="Phase events of the current cycle seen from Eagle">
+          <thead><tr><th scope="col">Phase</th><th scope="col">UTC</th><th scope="col">From now</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="caveat">One cycle from New Earth to New Earth: least, half-lit and greatest disk seen from Eagle, to the nearest minute as in the calendar.</p>
       </div>
-      <p id="credit" hidden>Contains modified EUMETSAT data <span id="year"></span></p>
+      <div class="orbit" role="group" aria-labelledby="range-title">
+        <div class="head"><h2 id="range-title">Distance cycle</h2><p id="range-day"></p></div>
+        <p class="lead" id="trend"></p>
+        <div class="frame" id="range-plot" tabindex="0" role="img" aria-label="Earth–Moon distance over the current orbit. Arrow keys read other instants." aria-describedby="apsides">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="area"/><path class="line"/></svg>
+          <i class="hair" hidden></i>
+          <i class="dot" id="range-now" hidden></i>
+          <b class="tip" id="range-tip" role="status" hidden></b>
+        </div>
+        <p class="axis" id="range-axis" aria-hidden="true"></p>
+        <table class="events" id="apsides" aria-label="Perigee and apogee of the current orbit">
+          <thead><tr><th scope="col">Turning point</th><th scope="col">UTC</th><th scope="col">Distance</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="caveat">One orbit from perigee to perigee, centre to centre. Model values, about 10.5&nbsp;km short of JPL’s ephemerides. Times within about 3 minutes.</p>
+      </div>
+      <div class="orbit" role="group" aria-labelledby="eagle-title">
+        <div class="head"><h2 id="eagle-title">From Eagle</h2></div>
+        <ul class="tiles">
+          <li><span>To Earth’s centre</span><b id="distance">–</b></li>
+          <li><span>Light time</span><b id="light">–</b></li>
+          <li><span>Apparent diameter</span><b id="width">–</b></li>
+        </ul>
+        <p class="caveat">The calendar lists this distance. Eagle stands <span id="nearer">about 1,600 km</span> nearer to Earth than the Moon’s centre.</p>
+      </div>
+      <details class="note" id="live-accuracy">
+        <summary>Accuracy and laser ranging</summary>
+        <h2>How far off is this page?</h2>
+        <p>We compared the model with JPL’s DE421 ephemeris every ten minutes from 2026 to 2028. The lunar orbit in DE421 is fitted to laser ranging and known to better than a metre. The model’s distance came out 6.5 to 14.4&nbsp;km short, 10.5&nbsp;km on average. The calendar’s 365 noons show the same offset against JPL Horizons, DE441: 10.6&nbsp;km on average. The two ephemerides agree within 45&nbsp;m there. The offset sits in the lunar series of Astronomy Engine, not in the position of Eagle. We show the model value and add nothing back. The validation notes give the method. [1, 2, 3, 13]</p>
+        <ul class="ladder" id="ladder" aria-label="Scales of uncertainty, from millimetres to the full distance">
+          <li data-low="0.0017"><span>Laser ranging, one night at Apache Point [4]</span><b>1.7 mm</b><i></i></li>
+          <li data-low="0.013"><span>JPL DE440 against recent ranges [5]</span><b>1.3 cm</b><i></i></li>
+          <li class="here" data-low="75"><span>One second of clock error, at most [2]</span><b>75 m</b><i></i></li>
+          <li class="here" data-low="6500" data-high="14400"><span>This page against JPL DE421 [2]</span><b>6.5–14.4 km</b><i></i></li>
+          <li id="ladder-swing"><span>Perigee to apogee, this orbit</span><b>–</b><i></i></li>
+          <li id="ladder-now"><span>Earth–Moon distance now</span><b>–</b><i></i></li>
+          <li class="scale" aria-hidden="true"><span>1 mm</span><span>1 m</span><span>1 km</span><span>1,000 km</span><span>10<sup>6</sup> km</span></li>
+        </ul>
+        <p class="caveat">Logarithmic scale. Each line is a factor of ten. The last two rows are this page’s own readings.</p>
+        <table class="events accuracy" aria-label="Accuracy of each reading">
+          <thead><tr><th scope="col">Reading</th><th scope="col">Shown to</th><th scope="col">Model against DE421 [2]</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Distance</th><td>1 km</td><td>6.5–14.4 km short</td></tr>
+            <tr><th scope="row">Speed</th><td>0.1 m/s</td><td>within 0.04 m/s</td></tr>
+            <tr><th scope="row">Perigee, apogee</th><td>1 min</td><td>within 3 min</td></tr>
+            <tr><th scope="row">Phase times</th><td>1 min</td><td>within 11&nbsp;s&nbsp;*</td></tr>
+            <tr><th scope="row">Illuminated</th><td>0.1%</td><td>within 0.002&nbsp;points&nbsp;*</td></tr>
+            <tr><th scope="row">Light time</th><td>1 ms</td><td>0.04 ms short</td></tr>
+            <tr><th scope="row">Apparent diameter</th><td>0.001°</td><td>within 0.0001°</td></tr>
+          </tbody>
+        </table>
+        <p class="caveat">* Both sides place Eagle with this page’s lunar rotation model. These rows test the positions of the Sun and Moon only.</p>
+        <p>Now is your device clock. The model also runs its orbital clock six to eight seconds ahead of today’s TT − UTC of 69.184&nbsp;s, which is 32.184&nbsp;s by definition plus 37 leap seconds. Both matter far less than the offset above. [2, 6]</p>
+        <h2>Lunar laser ranging</h2>
+        <p>Stations on Earth time laser pulses to reflectors on the Moon and back. At the speed of light the round trip takes about two and a half seconds. Apollo&nbsp;11 left an array of 100 reflectors about 22&nbsp;metres from this viewpoint on 21 July 1969. Both positions come from the same NASA table. Stations still range to it. The EUROLAS Data Center listed normal points from Grasse in July and August 2026. [7, 8, 9]</p>
+        <p>Apache Point reaches a median nightly accuracy of 1.7&nbsp;mm. JPL’s DE440 ephemeris reproduces recent ranges to about 1.3&nbsp;cm. Nobody measures the centre-to-centre distance directly. It follows from an orbit fitted to these ranges. The ranging data are open. [4, 5, 10, 11, 12]</p>
+        <h2>References</h2>
+        <ol class="sources">
+          <li><a href="https://ipnpr.jpl.nasa.gov/progress_report/42-178/178C.html">JPL ephemeris DE421</a> Folkner et al. 2009</li>
+          <li><a href="data/live-reference.json">Comparison with JPL DE421, 2026 to 2028</a> Earth Phases</li>
+          <li><a href="data/comparison.json">Comparison with JPL Horizons, DE441, 2027</a> Earth Phases</li>
+          <li><a href="https://doi.org/10.1088/1538-3873/aceb2f">Apache Point ranging data set, 2006–2020</a> Battat et al. 2023</li>
+          <li><a href="https://doi.org/10.3847/1538-3881/abd414">JPL ephemerides DE440 and DE441</a> Park et al. 2021</li>
+          <li><a href="https://datacenter.iers.org/data/latestVersion/bulletinC.txt">Bulletin C, UTC − TAI</a> IERS</li>
+          <li><a href="https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html">Lunar module and reflector coordinates</a> NASA NSSDCA</li>
+          <li><a href="https://ilrs.gsfc.nasa.gov/missions/satellite_missions/current_missions/ap11_general.html">Apollo and Luna reflectors</a> ILRS</li>
+          <li><a href="https://edc.dgfi.tum.de/en/satellites/apollo11/">Apollo 11 normal points</a> EUROLAS Data Center</li>
+          <li><a href="https://ilrs.gsfc.nasa.gov/science/scienceContributions/lunar_data.html">Where the ranging data are</a> ILRS</li>
+          <li><a href="https://www.earthdata.nasa.gov/data/space-geodesy-techniques/slr/lunar-laser-ranging-data">Lunar laser ranging archive since 1969</a> NASA CDDIS</li>
+          <li><a href="https://polac.obspm.fr/llrdatae.html">Cumulative files by observatory</a> Paris Observatory, POLAC</li>
+          <li><a href="https://github.com/uwarring82/earth-phases/blob/main/VALIDATION.md">Validation notes and method</a> Earth Phases</li>
+        </ol>
+      </details>
       <details class="note" id="live-reading">
         <summary>Sources and further reading</summary>
         <div class="references">
@@ -57,13 +133,13 @@
           <a id="source" hidden target="_blank" rel="noopener noreferrer">Infrared map <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
         </div>
         <h2>View from Eagle</h2>
-        <p>Frame <time id="frame"></time>. The distance runs from the Apollo 11 landing site (0.67416° N, 23.47314° E) to Earth’s centre. Up points towards the local zenith. Azimuth runs clockwise from lunar north.</p>
+        <p>Frame <time id="frame"></time>. The distance runs from the Apollo 11 landing site (<a href="https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html">0.67416° N, 23.47314° E</a>) to Earth’s centre. Up points towards the local zenith. Azimuth runs clockwise from lunar north.</p>
         <p>Every five seconds the simulation uses your device clock to calculate Earth’s rotation and the day–night boundary. Rotation includes light travel time. The percentage shows the geometric phase. During a solar eclipse we also approximate the Moon’s shadow on Earth.</p>
         <h2>Satellite clouds</h2>
         <p>The cloud time is the nominal UTC of the three-hourly <a href="https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108">EUMETSAT infrared composite</a>. Individual scans can differ in age. Bright, cold areas suggest high cloud. Low clouds may be missed, cold ground can appear cloudy and polar coverage has gaps.</p>
         <p>While visible, the page checks every 15 minutes. Unobserved regions and composites older than six hours receive no cloud overlay. A gap does not imply clear skies.</p>
         <h2>Maps and credits</h2>
-        <p>All three finishes use the same geometry and fixed land and city-light maps. Colours and brightness are illustrative.</p>
+        <p>The globe is drawn in gold on graphite over fixed land and city-light maps. Colours and brightness are illustrative. The lettering is Jost, an open typeface in the manner of Futura, which NASA used on the Apollo&nbsp;11 lunar plaque.</p>
         <p>Day and night maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope / INOVE</a> based on NASA imagery, resized, projected and relit under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="vendor/NOTICE.txt">Astronomy Engine and camera credits</a>.</p>
       </details>
       <noscript>Enable JavaScript for the live simulation.</noscript>

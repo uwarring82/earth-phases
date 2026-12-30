@@ -1,0 +1,447 @@
+{
+  "comparison": "Live Earth model minus JPL DE421. See tools/live_reference.py and VALIDATION.md.",
+  "model": "docs/live-orbit.mjs and docs/live-geometry.mjs with Astronomy Engine 2.1.19",
+  "reference": {
+    "ephemeris": "JPL DE421",
+    "file": "de421.bsp",
+    "sha256": "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc",
+    "packages": "skyfield 1.55, skyfield-data 7.0.0"
+  },
+  "start": "2026-01-01T00:00:00Z",
+  "stop": "2029-01-01T00:00:00Z",
+  "step_s": 600,
+  "count": 157825,
+  "tt_minus_utc_s": 69.184,
+  "model_tt_ahead_s": {
+    "min": 5.87,
+    "max": 7.76
+  },
+  "operational": {
+    "centre_distance_km": {
+      "mean": -10.5277,
+      "sd": 1.2702,
+      "min": -14.4025,
+      "max": -6.5148
+    },
+    "site_distance_km": {
+      "mean": -10.5361,
+      "sd": 1.2699,
+      "min": -14.4079,
+      "max": -6.5244
+    },
+    "range_rate_m_s": {
+      "mean": 0.0,
+      "sd": 0.0083,
+      "min": -0.0355,
+      "max": 0.0329
+    },
+    "light_time_ms": {
+      "mean": -0.03514,
+      "sd": 0.00424,
+      "min": -0.04806,
+      "max": -0.02176
+    },
+    "diameter_deg": {
+      "mean": 5.3e-05,
+      "sd": 8e-06,
+      "min": 3.4e-05,
+      "max": 7.8e-05
+    },
+    "illuminated_points": {
+      "mean": 1e-05,
+      "sd": 0.00045,
+      "min": -0.00092,
+      "max": 0.00129
+    },
+    "moon_direction_arcsec": {
+      "mean": 2.626,
+      "sd": 0.732,
+      "min": 0.147,
+      "max": 5.318
+    },
+    "sun_direction_arcsec": {
+      "mean": 0.74,
+      "sd": 0.363,
+      "min": 0.008,
+      "max": 1.91
+    },
+    "perigee_time_min": {
+      "mean": 0.117,
+      "sd": 1.088,
+      "min": -2.28,
+      "max": 2.816
+    },
+    "perigee_distance_km": {
+      "mean": -10.5035,
+      "sd": 1.129,
+      "min": -13.0208,
+      "max": -6.6779
+    },
+    "apogee_time_min": {
+      "mean": 0.097,
+      "sd": 0.889,
+      "min": -1.634,
+      "max": 2.576
+    },
+    "apogee_distance_km": {
+      "mean": -10.797,
+      "sd": 0.9429,
+      "min": -12.7336,
+      "max": -8.9668
+    },
+    "full_earth_time_s": {
+      "mean": -4.96,
+      "sd": 2.27,
+      "min": -9.2,
+      "max": 0.41
+    },
+    "new_earth_time_s": {
+      "mean": -5.36,
+      "sd": 2.23,
+      "min": -10.37,
+      "max": -0.73
+    },
+    "quarter_time_s": {
+      "mean": -4.9,
+      "sd": 1.61,
+      "min": -10.51,
+      "max": -1.56
+    }
+  },
+  "matched_tt": {
+    "centre_distance_km": {
+      "mean": -10.5285,
+      "sd": 1.3424,
+      "min": -14.8336,
+      "max": -6.1027
+    },
+    "site_distance_km": {
+      "mean": -10.5244,
+      "sd": 1.3426,
+      "min": -14.8295,
+      "max": -6.098
+    },
+    "range_rate_m_s": {
+      "mean": 0.0,
+      "sd": 0.0083,
+      "min": -0.0363,
+      "max": 0.031
+    },
+    "light_time_ms": {
+      "mean": -0.03511,
+      "sd": 0.00448,
+      "min": -0.04947,
+      "max": -0.02034
+    },
+    "diameter_deg": {
+      "mean": 5.3e-05,
+      "sd": 8e-06,
+      "min": 3.2e-05,
+      "max": 7.8e-05
+    },
+    "illuminated_points": {
+      "mean": 1e-05,
+      "sd": 0.00022,
+      "min": -0.00055,
+      "max": 0.00068
+    },
+    "moon_direction_arcsec": {
+      "mean": 1.335,
+      "sd": 0.564,
+      "min": 0.004,
+      "max": 3.823
+    },
+    "sun_direction_arcsec": {
+      "mean": 0.757,
+      "sd": 0.425,
+      "min": 0.003,
+      "max": 2.143
+    },
+    "perigee_time_min": {
+      "mean": 0.23,
+      "sd": 1.089,
+      "min": -2.18,
+      "max": 2.939
+    },
+    "perigee_distance_km": {
+      "mean": -10.5035,
+      "sd": 1.129,
+      "min": -13.0208,
+      "max": -6.6779
+    },
+    "apogee_time_min": {
+      "mean": 0.211,
+      "sd": 0.889,
+      "min": -1.532,
+      "max": 2.696
+    },
+    "apogee_distance_km": {
+      "mean": -10.797,
+      "sd": 0.9429,
+      "min": -12.7336,
+      "max": -8.9668
+    },
+    "full_earth_time_s": {
+      "mean": 1.88,
+      "sd": 2.04,
+      "min": -2.32,
+      "max": 6.43
+    },
+    "new_earth_time_s": {
+      "mean": 1.47,
+      "sd": 2.04,
+      "min": -2.58,
+      "max": 5.27
+    },
+    "quarter_time_s": {
+      "mean": 1.93,
+      "sd": 1.7,
+      "min": -4.35,
+      "max": 5.19
+    }
+  },
+  "inverse_distance_excess": 2.738e-05,
+  "offset_shape_matched_tt": {
+    "constant_residual_sd_km": 1.3424,
+    "scale_residual_sd_km": 1.391,
+    "scale_ppm": -27.382,
+    "largest_lines": [
+      {
+        "period_d": 27.4,
+        "amplitude_km": 0.749
+      },
+      {
+        "period_d": 26.73,
+        "amplitude_km": 0.869
+      },
+      {
+        "period_d": 22.37,
+        "amplitude_km": 0.383
+      },
+      {
+        "period_d": 14.61,
+        "amplitude_km": 0.661
+      }
+    ]
+  },
+  "range": {
+    "centre_distance_km": [
+      356650.2,
+      406607.0
+    ],
+    "range_rate_m_s": [
+      -73.79,
+      74.12
+    ]
+  },
+  "horizons_de441": {
+    "source": "docs/data/horizons-geometric.json",
+    "count": 365,
+    "model_minus_horizons_km": {
+      "mean": -10.5663,
+      "sd": 1.1255,
+      "min": -13.8272,
+      "max": -6.4864
+    },
+    "de421_with_model_site_minus_horizons_km": {
+      "mean": 0.0092,
+      "sd": 0.0139,
+      "min": -0.0191,
+      "max": 0.0443
+    }
+  },
+  "apsides_2027": [
+    {
+      "utc": "2027-01-07T08:07:38Z",
+      "distance_km": 406606.986,
+      "apogee": true
+    },
+    {
+      "utc": "2027-01-21T21:48:07Z",
+      "distance_km": 357283.194,
+      "apogee": false
+    },
+    {
+      "utc": "2027-02-03T13:31:00Z",
+      "distance_km": 406189.485,
+      "apogee": true
+    },
+    {
+      "utc": "2027-02-19T07:30:49Z",
+      "distance_km": 361016.556,
+      "apogee": false
+    },
+    {
+      "utc": "2027-03-03T05:40:33Z",
+      "distance_km": 405216.526,
+      "apogee": true
+    },
+    {
+      "utc": "2027-03-19T04:27:51Z",
+      "distance_km": 366435.924,
+      "apogee": false
+    },
+    {
+      "utc": "2027-03-31T01:33:00Z",
+      "distance_km": 404326.98,
+      "apogee": true
+    },
+    {
+      "utc": "2027-04-14T00:35:27Z",
+      "distance_km": 370003.998,
+      "apogee": false
+    },
+    {
+      "utc": "2027-04-27T21:21:42Z",
+      "distance_km": 404168.578,
+      "apogee": true
+    },
+    {
+      "utc": "2027-05-09T20:08:56Z",
+      "distance_km": 366630.839,
+      "apogee": false
+    },
+    {
+      "utc": "2027-05-25T15:13:35Z",
+      "distance_km": 404800.249,
+      "apogee": true
+    },
+    {
+      "utc": "2027-06-06T14:53:42Z",
+      "distance_km": 361702.239,
+      "apogee": false
+    },
+    {
+      "utc": "2027-06-22T05:07:10Z",
+      "distance_km": 405697.885,
+      "apogee": true
+    },
+    {
+      "utc": "2027-07-04T20:55:24Z",
+      "distance_km": 358282.731,
+      "apogee": false
+    },
+    {
+      "utc": "2027-07-19T11:52:28Z",
+      "distance_km": 406215.109,
+      "apogee": true
+    },
+    {
+      "utc": "2027-08-02T06:24:46Z",
+      "distance_km": 357361.021,
+      "apogee": false
+    },
+    {
+      "utc": "2027-08-15T14:23:00Z",
+      "distance_km": 406085.138,
+      "apogee": true
+    },
+    {
+      "utc": "2027-08-30T15:41:31Z",
+      "distance_km": 359206.062,
+      "apogee": false
+    },
+    {
+      "utc": "2027-09-11T23:37:20Z",
+      "distance_km": 405382.84,
+      "apogee": true
+    },
+    {
+      "utc": "2027-09-27T20:10:43Z",
+      "distance_km": 363452.64,
+      "apogee": false
+    },
+    {
+      "utc": "2027-10-09T15:46:41Z",
+      "distance_km": 404530.306,
+      "apogee": true
+    },
+    {
+      "utc": "2027-10-25T05:34:38Z",
+      "distance_km": 368651.441,
+      "apogee": false
+    },
+    {
+      "utc": "2027-11-06T11:37:28Z",
+      "distance_km": 404181.039,
+      "apogee": true
+    },
+    {
+      "utc": "2027-11-19T00:10:05Z",
+      "distance_km": 369359.544,
+      "apogee": false
+    },
+    {
+      "utc": "2027-12-04T08:41:21Z",
+      "distance_km": 404659.427,
+      "apogee": true
+    },
+    {
+      "utc": "2027-12-16T02:26:00Z",
+      "distance_km": 364027.01,
+      "apogee": false
+    }
+  ],
+  "samples_2027": [
+    {
+      "utc": "2027-01-01T12:00:00Z",
+      "centre_distance_km": 393898.139,
+      "range_rate_m_s": 53.2263
+    },
+    {
+      "utc": "2027-02-01T12:00:00Z",
+      "centre_distance_km": 404163.732,
+      "range_rate_m_s": 23.6358
+    },
+    {
+      "utc": "2027-03-01T12:00:00Z",
+      "centre_distance_km": 403417.529,
+      "range_rate_m_s": 24.3709
+    },
+    {
+      "utc": "2027-04-01T12:00:00Z",
+      "centre_distance_km": 403045.059,
+      "range_rate_m_s": -20.1952
+    },
+    {
+      "utc": "2027-05-01T12:00:00Z",
+      "centre_distance_km": 396181.594,
+      "range_rate_m_s": -47.9399
+    },
+    {
+      "utc": "2027-06-01T12:00:00Z",
+      "centre_distance_km": 379793.052,
+      "range_rate_m_s": -67.1032
+    },
+    {
+      "utc": "2027-07-01T12:00:00Z",
+      "centre_distance_km": 368124.08,
+      "range_rate_m_s": -61.3138
+    },
+    {
+      "utc": "2027-08-01T12:00:00Z",
+      "centre_distance_km": 357932.606,
+      "range_rate_m_s": -17.131
+    },
+    {
+      "utc": "2027-09-01T12:00:00Z",
+      "centre_distance_km": 362244.71,
+      "range_rate_m_s": 37.3434
+    },
+    {
+      "utc": "2027-10-01T12:00:00Z",
+      "centre_distance_km": 372752.218,
+      "range_rate_m_s": 55.0079
+    },
+    {
+      "utc": "2027-11-01T12:00:00Z",
+      "centre_distance_km": 390230.893,
+      "range_rate_m_s": 54.0586
+    },
+    {
+      "utc": "2027-12-01T12:00:00Z",
+      "centre_distance_km": 400135.708,
+      "range_rate_m_s": 33.4444
+    }
+  ]
+}
