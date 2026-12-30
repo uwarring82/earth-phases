@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from html.parser import HTMLParser
 import json
-from math import asin, degrees, isclose
+from math import asin, ceil, degrees, isclose
 from pathlib import Path
 import subprocess
 import zipfile
@@ -86,6 +86,21 @@ assert comparison["daily_json_sha256"]==sha256(Path("docs/data/earth-2027.json")
 assert comparison["maximum"]["geometric_distance_km"]<14
 assert comparison["maximum"]["distance_km"]<52
 assert comparison["count"]==365 and comparison["maximum"]["lit_percentage_points"]<.0031
+# One distance statement: the README, Sources page and Live Earth quote the two comparison records.
+reference=json.loads(Path("docs/data/live-reference.json").read_text())
+with open("docs/data/residuals-2027.csv", newline="") as stream:
+    noon=[float(r["geometric_distance_km"]) for r in csv.DictReader(stream)]
+short=lambda km: f"{abs(km):.1f}"
+mean=short(comparison["mean"]["geometric_distance_km"])
+centre=reference["operational"]["centre_distance_km"]
+cross=reference["horizons_de441"]["de421_with_model_site_minus_horizons_km"]
+bound=ceil(max(-cross["min"],cross["max"])*1000)
+readme=Path("README.md").read_text()
+assert f"| 365 noons of 2027 | {mean} km short | {short(max(noon))} to {short(min(noon))} km short |" in readme
+assert f'| every ten minutes, 2026 to 2028 | {short(centre["mean"])} km short | {short(centre["max"])} to {short(centre["min"])} km short |' in readme
+assert f"agree within {bound} m" in readme and f"within {bound} m" in Path("VALIDATION.md").read_text()
+assert f"Distances run {mean} km short on average." in Path("docs/sources.html").read_text()
+assert f"{mean}&nbsp;km on average. The two ephemerides agree within {bound}&nbsp;m" in Path("docs/live.html").read_text()
 meta=json.loads(Path("docs/data/metadata.jsonld").read_text())
 assert all((Path("docs/data")/d["contentUrl"].split("/")[-1]).exists() for d in meta["distribution"])
 
@@ -102,7 +117,7 @@ class LocalLinks(HTMLParser):
                 assert (Path("docs")/v.split("#")[0]).exists(), v
 
 
-for case in ("geometry", "shadow", "render"):
+for case in ("geometry", "shadow", "render", "orbit"):
     subprocess.run(["node", f"tools/test_live_{case}.mjs"], check=True)
 for layer in ("daymap", "nightmap"):
     with Image.open(f"docs/assets/live/{layer}.webp") as im:

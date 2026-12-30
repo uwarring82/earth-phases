@@ -1,10 +1,10 @@
 import {earthAt} from './live-geometry.mjs';
 import {surfaceMaps, render} from './live-render.mjs';
 import {latestClouds, usable, refreshMs} from './live-clouds.mjs';
+import {showOrbit} from './live-panel.mjs';
 
 const $ = id => document.getElementById(id);
 const canvas = $('image'), ctx = canvas.getContext('2d');
-const styles = document.querySelectorAll('button[data-style]');
 const utc = {
   day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit',
   hourCycle:'h23', timeZone:'UTC'
@@ -28,9 +28,9 @@ function draw(date) {
   $('compare').href = 'https://uwarring82.github.io/moon-twin/surface.html?time='+date.toISOString()+'&target=Earth';
   $('compare').hidden = false;
   paint();
+  showOrbit(date, view);
 }
 
-// Finishes share a single observation, including the cloud timestamp.
 function paint() {
   if (!surface || !view) return;
   const size = Math.max(480, Math.min(960, Math.round(canvas.clientWidth*devicePixelRatio*1.25)));
@@ -38,6 +38,7 @@ function paint() {
     canvas.width = canvas.height = size;
     image = ctx.createImageData(size, size);
   }
+  // The page uses one finish, named by data-style on the root element.
   render(view, image, surface, clouds, document.documentElement.dataset.style);
   ctx.putImageData(image, 0, 0);
   $('placeholder').hidden = true;
@@ -92,26 +93,10 @@ function tick(force=false) {
     showClouds('Cloud map expired. Showing Earth without clouds.');
     force = true;
   }
-  if ($('clouds').checked && !request && (checked == null || date < checked || date-checked >= refreshMs))
+  if (!request && (checked == null || date < checked || date-checked >= refreshMs))
     refresh();
   if (force || lastFrame == null || date < lastFrame || date-lastFrame >= 5000) draw(date);
 }
-
-$('clouds').onchange = () => {
-  request?.abort();
-  request = clouds = checked = null;
-  showClouds($('clouds').checked ? 'Checking the latest infrared composite…' : 'Cloud overlay off');
-  tick(true);
-};
-for (const button of styles) button.onclick = () => {
-  const style = button.dataset.style;
-  document.documentElement.dataset.style = style;
-  for (const b of styles) b.setAttribute('aria-pressed', String(b === button));
-  $('edition').textContent = [...button.children].map(part => part.textContent).join(' — ');
-  document.querySelector('meta[name="theme-color"]').content =
-    getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
-  paint();
-};
 
 document.addEventListener('visibilitychange', () => tick(true));
 tick(true);

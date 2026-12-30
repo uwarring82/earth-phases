@@ -6,6 +6,7 @@ const playwright = require('playwright');
 
 async function check(browser) {
   const {earthAt} = await import('../docs/live-geometry.mjs');
+  const orbit = await import('../docs/live-orbit.mjs');
   const page = await browser.newPage({timezoneId:'America/Los_Angeles', viewport:{width:390,height:844}});
   page.setDefaultTimeout(10000);
   const errors = [];
@@ -23,9 +24,10 @@ async function check(browser) {
   });
   const stamp = '2026-12-31T21:00:00Z';
   const headers = {'Access-Control-Allow-Origin':'*'};
-  let fail = false, catalogues = 0, textures = 0;
+  let fail = false, catalogues = 0, textures = 0, release;
+  const held = new Promise(resolve => release = resolve);
   const maps = [];
-  await page.route('**/*', route => {
+  await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.protocol==='blob:') return route.continue(); // WebKit exposes local image decoding.
     if (url.pathname.startsWith('/assets/live/')) textures++;
@@ -34,6 +36,7 @@ async function check(browser) {
     if (url.origin!=='https://view.eumetsat.int') return route.abort();
     if (url.searchParams.get('request')==='GetCapabilities') {
       catalogues++;
+      await held; // The first catalogue waits until the bare globe has been sampled.
       if (fail) return route.fulfill({headers,status:503});
       return route.fulfill({headers,contentType:'application/xml',
         body:'<Layer><Dimension name="time" default="'+stamp+'"/></Layer>'});
@@ -50,18 +53,32 @@ async function check(browser) {
   await page.clock.install({time:new Date('2026-12-31T23:59:50Z')});
   await page.clock.pauseAt(new Date(start));
   await page.goto('https://earth.test/live.html');
-  await page.locator('#source[href]').waitFor({state:'attached'});
   await page.locator('#placeholder').waitFor({state:'hidden'});
 
-  // The live controls stay visible. Reading links are opt-in, also on mobile.
+  // The cloud layer is always on and has no control. Sample the globe before the first map arrives.
+  const disk = () => page.locator('canvas#image').evaluate(image => {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 16;
+    const ctx = tile.getContext('2d');
+    ctx.drawImage(image,0,0,16,16);
+    return tile.toDataURL();
+  });
+  assert.equal(await page.locator('input, button, #clouds').count(),0);
+  assert.equal(await page.isVisible('#scan'),false);
+  assert.match(await page.innerText('#status'),/Checking the latest infrared composite/);
+  const bare = await disk();
+  release();
+  await page.locator('#source[href]').waitFor({state:'attached'});
+
+  // The readings stay visible. Reading links are opt-in, also on mobile.
   const reading = page.locator('details#live-reading');
   const summary = reading.locator('summary');
   const readingLinks = reading.locator('#source, #compare, [href="history.html"], [href="sources.html"]');
   assert.equal(await readingLinks.count(),4);
   assert.equal(await reading.evaluate(node => node.open),false);
   assert.equal(await reading.getByRole('link').count(),0);
-  assert.equal(await page.isVisible('#clouds'),true);
   assert.equal(await page.isVisible('#scan'),true);
+  assert.match(await page.innerText('#composite'),/^Cloud composite \d/);
   assert.equal(await page.isVisible('#distance'),true);
   await summary.press('Enter');
   for (const link of await readingLinks.all()) assert.equal(await link.isVisible(),true);
@@ -76,7 +93,6 @@ async function check(browser) {
   assert.equal(await page.getAttribute('#source','href'),maps[0].href);
   assert.equal(Date.parse(await page.getAttribute('#scan','datetime')),Date.parse(stamp));
   assert.match(await page.innerText('#now'),/23:59:59 UTC/);
-  assert.equal(await page.isChecked('#clouds'),true);
 
   const frame = async () => {
     const link = new URL(await page.getAttribute('#compare','href'));
@@ -90,51 +106,71 @@ async function check(browser) {
     assert.equal(await page.innerText('#altitude'),view.altitude.toFixed(1)+'°');
     assert.equal(await page.innerText('#azimuth'),view.azimuth.toFixed(1)+'°');
     assert.equal(await page.innerText('#distance'),Math.round(view.distance).toLocaleString('en-GB')+' km');
+    // The distance and cycle readings belong to the same frame.
+    const rate = orbit.rangeRate(time), cycle = orbit.distanceCycle(time), phases = orbit.phaseCycle(time);
+    assert.equal(await page.innerText('#centre'),Math.round(orbit.centreDistance(time)).toLocaleString('en-GB')+' km');
+    assert.ok((await page.innerText('#trend')).startsWith((rate<0 ? 'Approaching at ' : 'Receding at ')+Math.abs(rate).toFixed(1)+' m/s'));
+    assert.equal(await page.innerText('#light'),orbit.lightTime(view.distance).toFixed(3)+' s');
+    assert.equal(await page.innerText('#width'),orbit.diameter(view.distance).toFixed(3)+'°');
+    assert.equal(await page.innerText('#phase-name'),orbit.phaseName(phases,time,view.fraction));
+    assert.equal(await page.textContent('#nearer'),Math.round(orbit.centreDistance(time)-view.distance).toLocaleString('en-GB')+' km');
+    assert.match(await page.textContent('#phase-day'),/^Day \d+\.\d of \d\d\.\d$/);
+    assert.match(await page.textContent('#range-day'),/^Day \d+\.\d of \d\d\.\d$/);
+    assert.match(await page.textContent('#phase-trend'),/^(New Earth|First quarter|Full Earth|Last quarter) in \d/);
+    const minutes = async id => (await page.locator(id+' tbody time').evaluateAll(nodes => nodes.map(n => n.dateTime))).map(Date.parse);
+    const near = t => Math.round(t/60000)*60000;
+    assert.deepEqual(await minutes('#apsides'),[cycle.start,cycle.apogee,cycle.end].map(p => near(p.time)));
+    assert.deepEqual(await minutes('#phases'),phases.map(e => near(e.time)));
+    for (const id of ['#apsides','#phases']) assert.equal(await page.locator(id+' tr[aria-current]').count(),1);
     return time.getTime();
   };
   assert.equal(await frame(),Date.parse(start));
 
-  // Check that controls change the drawn disk as well as button state.
-  const disk = () => page.locator('canvas#image').evaluate(image => {
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = 16;
-    const ctx = tile.getContext('2d');
-    ctx.drawImage(image,0,0,16,16);
-    return tile.toDataURL();
-  });
-  const finishes = {
-    marine:'I — Gold on marine',
-    silver:'II — Silver on marine',
-    gold:'III — Gold on graphite'
-  };
-  const buttons = page.locator('button[data-style]');
-  assert.deepEqual(await buttons.evaluateAll(nodes => nodes.map(b => b.dataset.style)),Object.keys(finishes));
-  assert.equal(await page.getByRole('button',{name:/natural colou?r/i}).count(),0);
-  const selected = page.locator('button[data-style][aria-pressed=true]');
-  assert.equal(await selected.getAttribute('data-style'),'gold');
+  // The orbit curve answers pointer and keyboard. Accuracy notes and their links are opt-in.
+  const plot = page.locator('#range-plot'), tip = page.locator('#range-tip');
+  assert.equal(await tip.isVisible(),false);
+  assert.match(await page.locator('#range-plot .line').getAttribute('d'),/^M0\.00,[\d.]+L/);
+  assert.equal(await page.isVisible('#range-now'),true);
+  await plot.hover({position:{x:5,y:20}});
+  assert.match(await tip.innerText(),/^\d+ \w{3}, \d\d:\d\d UTC · \d{3},\d{3} km$/);
+  await page.mouse.move(2,2);
+  assert.equal(await tip.isVisible(),false);
+  await plot.focus();
+  await page.keyboard.press('End');
+  assert.ok((await tip.innerText()).endsWith(await page.locator('#apsides tbody tr:last-child td:last-child').innerText()));
+  await page.keyboard.press('Escape');
+  assert.equal(await tip.isVisible(),false);
+  const accuracy = page.locator('details#live-accuracy');
+  assert.equal(await accuracy.evaluate(node => node.open),false);
+  assert.equal(await accuracy.getByRole('link').count(),0);
+  await accuracy.locator('summary').click();
+  assert.equal(await accuracy.getByRole('link').count(),13);
+  assert.equal(await page.locator('#ladder u').count(),6);
+  const rungs = await page.locator('#ladder u').evaluateAll(nodes => nodes.map(n => parseFloat(n.style.left)));
+  assert.ok(rungs.every((x,i) => x>0 && x<100 && (!i || x>rungs[i-1])),'Ladder rises from millimetres to the full distance');
+  assert.equal(await page.innerText('#ladder-now b'),await page.innerText('#centre'));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  await accuracy.locator('summary').click();
+
+  // One finish, gold on graphite, with no switcher. The lettering is the bundled Jost.
+  assert.equal(await page.getAttribute('html','data-style'),'gold');
+  assert.equal(await page.locator('#edition').count(),0);
+  assert.equal(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('500 16px Jost'))),true);
+  for (const part of ['h1','#centre','#phases tbody th','#live-accuracy summary'])
+    assert.match(await page.locator(part).first().evaluate(node => getComputedStyle(node).fontFamily),/^Jost,/);
+  // The page reads top to bottom: title, globe, three readings, then one section for each.
+  const order = ['.intro','figure','.overview','[aria-labelledby=phase-title]','[aria-labelledby=range-title]',
+    '[aria-labelledby=eagle-title]','#live-accuracy','#live-reading'];
+  const tops = [];
+  for (const part of order) tops.push((await page.locator(part).boundingBox()).y);
+  assert.ok(tops.every((y,i) => !i || y>tops[i-1]),'Parts follow the reading order');
+  assert.deepEqual(await page.locator('.overview p > span:first-child').allTextContents(),['Illuminated','Distance','Altitude']);
+  assert.deepEqual(await page.locator('.orbit h2').allTextContents(),['Phase cycle','Distance cycle','From Eagle']);
   const gold = await disk();
-  const samples = new Set();
-  for (const [style,label] of Object.entries(finishes)) {
-    await page.click('button[data-style='+style+']');
-    assert.equal(await selected.getAttribute('data-style'),style);
-    assert.equal(await page.getAttribute('html','data-style'),style);
-    assert.equal(await page.textContent('#edition'),label);
-    assert.equal(await frame(),Date.parse(start));
-    assert.equal(Date.parse(await page.getAttribute('#scan','datetime')),Date.parse(stamp));
-    samples.add(await disk());
-  }
-  assert.equal(samples.size,3,'Each finish should render a distinct globe');
-  assert.equal(await disk(),gold);
+  assert.notEqual(gold,bare,'The cloud map changes the drawn globe');
   assert.equal(textures,2);
   assert.equal(catalogues,1);
   assert.equal(maps.length,1);
-  await page.uncheck('#clouds');
-  assert.equal(await page.isVisible('#scan'),false);
-  assert.equal(await page.isVisible('#source'),false);
-  assert.notEqual(await disk(),gold);
-  await page.check('#clouds');
-  await page.locator('#source[href]').waitFor();
-  assert.equal(await disk(),gold);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
 
   await page.clock.runFor(2000);
@@ -142,11 +178,7 @@ async function check(browser) {
   assert.equal(Date.parse(await page.getAttribute('#now','datetime')),Date.parse('2027-01-01T00:00:01Z'));
   assert.equal(Date.parse(await page.getAttribute('#scan','datetime')),Date.parse(stamp));
   assert.equal(await frame(),Date.parse(start),'The 1 Hz clock should not retimestamp a 5 s frame');
-  // Switching finishes between ticks must repaint the same frame, even across midnight.
-  await page.click('button[data-style=silver]');
-  assert.equal(await frame(),Date.parse(start));
-  await page.click('button[data-style=gold]');
-  assert.equal(await disk(),gold);
+  assert.equal(await disk(),gold,'The globe keeps its frame between 5 s steps, even across midnight');
   await page.clock.runFor(3000);
   assert.equal(await frame(),Date.parse('2027-01-01T00:00:04Z'));
 

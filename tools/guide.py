@@ -33,7 +33,7 @@ PAGES = [
              ("One August, two full Earths",
               "Earth peaks on 2 and 31 August. Disks show noon UTC. Times mark extrema and half-lit crossings. Eclipse dates on Earth include 6 and 20 February, 18 July, 2 and 17 August. The 2 August view omits the Moon’s shadow. [7]"),
              ("Checking the forecast",
-              "Across 365 noons, differences from JPL Horizons stayed below 0.0031 percentage points in illumination, 0.003° in altitude and 0.0072° in azimuth. Clouds and lights are static. Eclipse flags do not predict visibility at Eagle. [3, 4]"),
+              "Across 365 noons, differences from JPL Horizons, DE441, stayed below 0.0031 percentage points in illumination, 0.003° in altitude and 0.0072° in azimuth. Distances run 10.6 km short on average. Clouds and lights are static. Eclipse flags do not predict visibility at Eagle. [3, 4]"),
              ("Images and reuse",
               "Solar System Scope / INOVE supplied the NASA-based day, night and cloud maps. We projected and relit them. Reuse the artwork under CC BY 4.0 with credit. The tables are CC0 and the calendar code is MIT. [5, 6]")
          ],
@@ -42,7 +42,7 @@ PAGES = [
               "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html"),
              ("Moon Twin, sky model 475b3bd and Astronomy Engine 2.1.19",
               "https://github.com/uwarring82/moon-twin/blob/475b3bdd06d4c5416c42562e6b0f6dd127fc92d9/docs/solar-system.md"),
-             ("NASA/JPL Horizons, observer table quantities 4, 10 and 20",
+             ("NASA/JPL Horizons, DE441, observer quantities 4, 10, 20 and vectors",
               "https://ssd.jpl.nasa.gov/horizons/manual.html"),
              ("Earth Phases, Horizons request and comparison results",
               "https://"+WEB+"/data/comparison.json"),
