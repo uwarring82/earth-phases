@@ -117,7 +117,7 @@ class LocalLinks(HTMLParser):
                 assert (Path("docs")/v.split("#")[0]).exists(), v
 
 
-for case in ("geometry", "shadow", "render", "orbit"):
+for case in ("geometry", "shadow", "render", "orbit", "twin"):
     subprocess.run(["node", f"tools/test_live_{case}.mjs"], check=True)
 for layer in ("daymap", "nightmap"):
     with Image.open(f"docs/assets/live/{layer}.webp") as im:

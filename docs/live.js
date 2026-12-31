@@ -2,6 +2,8 @@ import {earthAt} from './live-geometry.mjs';
 import {surfaceMaps, render} from './live-render.mjs';
 import {latestClouds, usable, refreshMs} from './live-clouds.mjs';
 import {showOrbit} from './live-panel.mjs';
+import {eclipseAt} from './live-shadow.mjs';
+import {observerOf, openTwin, describe} from './live-twin.mjs';
 
 const $ = id => document.getElementById(id);
 const canvas = $('image'), ctx = canvas.getContext('2d');
@@ -17,6 +19,10 @@ function showTime(id, date, format=clock) {
 }
 
 let surface, image, clouds, request, checked, lastFrame, view;
+// Earth Twin's telescope, once its module has loaded. Until then, and
+// whenever it is missing, this page draws its own globe.
+let twin;
+const disk = $('disk');
 function draw(date) {
   view = earthAt(date);
   lastFrame = +date;
@@ -31,8 +37,44 @@ function draw(date) {
   showOrbit(date, view);
 }
 
+// Which globe is on screen, and the controls that belong to the telescope.
+function showGlobe(kind) {
+  if (disk.dataset.globe === kind) return;
+  disk.dataset.globe = kind;
+  $('telescope').hidden = kind !== 'twin';
+  $('placeholder').hidden = true;
+}
+
+function showWindow(state) {
+  const magnified = state.zoom > 1;
+  $('telescope-hint').hidden = magnified;
+  $('window').hidden = $('whole').hidden = !magnified;
+  $('window').replaceChildren(...(magnified ? describe(state) : []).map(text => {
+    const line = document.createElement('span');
+    line.textContent = text;
+    return line;
+  }));
+  // Every source on screen keeps its credit beside the picture.
+  const used = magnified ? state.sources.filter(id => id !== 'etopo' && twin.credits[id]) : [];
+  $('tile-credit').hidden = !used.length;
+  $('tile-credit').replaceChildren(...used.map(id => {
+    const link = document.createElement('a');
+    Object.assign(link, {href:twin.credits[id].href, textContent:twin.credits[id].label, target:'_blank', rel:'noopener noreferrer'});
+    return link;
+  }));
+}
+
 function paint() {
-  if (!surface || !view) return;
+  if (!view) return;
+  // Earth Twin has no eclipse. This page draws the Moon's shadow itself.
+  const own = !twin || eclipseAt(view) !== null;
+  if (twin) {
+    if (own) twin.eye.reset();
+    else twin.eye.set({...observerOf(view), clouds: clouds || null});
+  }
+  if (!own) return showGlobe('twin');
+  if (!surface) return;
+  showGlobe('own');
   const size = Math.max(480, Math.min(960, Math.round(canvas.clientWidth*devicePixelRatio*1.25)));
   if (image?.width !== size) {
     canvas.width = canvas.height = size;
@@ -41,7 +83,6 @@ function paint() {
   // The page uses one finish, named by data-style on the root element.
   render(view, image, surface, clouds, document.documentElement.dataset.style);
   ctx.putImageData(image, 0, 0);
-  $('placeholder').hidden = true;
 }
 
 function showClouds(message) {
@@ -105,5 +146,21 @@ surfaceMaps().then(maps => {
   surface = maps;
   tick(true);
 }).catch(() => {
-  $('placeholder').textContent = 'Globe unavailable. Reload to retry.';
+  if (!twin) $('placeholder').textContent = 'Globe unavailable. Reload to retry.';
+});
+
+$('telescope-hint').textContent = (matchMedia('(pointer:coarse)').matches ?
+  'Pinch or double tap to magnify.' : 'Double click to magnify, or scroll with Ctrl or ⌘.')+
+  ' From 4× terrain loads from other services.';
+$('whole').onclick = () => twin?.eye.reset();
+openTwin(disk, {
+  label: 'Earth seen from the Apollo 11 landing site with local zenith up. Plus and minus magnify, arrows move, Home shows the whole Earth.',
+  onchange: showWindow
+}).then(scope => {
+  twin = scope;
+  $('twin-version').textContent = ' '+scope.version;
+  paint();
+}).catch(() => {
+  // Without Earth Twin the page keeps its own globe and offers no zoom.
+  disk.dataset.twin = 'unavailable';
 });

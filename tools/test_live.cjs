@@ -63,7 +63,12 @@ async function check(browser) {
     ctx.drawImage(image,0,0,16,16);
     return tile.toDataURL();
   });
-  assert.equal(await page.locator('input, button, #clouds').count(),0);
+  assert.equal(await page.locator('input, #clouds').count(),0);
+  // Earth Twin is out of reach here. The page keeps its own globe and offers no magnification.
+  await page.locator('#disk[data-twin=unavailable][data-globe=own]').waitFor();
+  assert.equal(await page.locator('#disk canvas').count(),1);
+  assert.equal(await page.isVisible('#telescope'),false);
+  assert.equal(await page.isVisible('#whole'),false);
   assert.equal(await page.isVisible('#scan'),false);
   assert.match(await page.innerText('#status'),/Checking the latest infrared composite/);
   const bare = await disk();
@@ -201,6 +206,109 @@ async function check(browser) {
   assert.deepEqual(errors,[]);
 }
 
+// A stand-in for Earth Twin's telescope module. It records what the page asks of it.
+const stub = api => `export const api=${api}, version='0.13.0';
+export const credits={etopo:{label:'NOAA ETOPO 2022',href:'https://example.org/etopo'},
+  mapterhorn:{label:'© Mapterhorn',href:'https://mapterhorn.com/attribution/'},
+  noaa:{label:'NOAA NCEI DEM Global Mosaic',href:'https://example.org/noaa'}};
+export async function create(host,options){
+  const canvas=document.createElement('canvas');
+  canvas.className='twin';
+  host.append(canvas);
+  const log=window.twin={host:host.id,options,sets:[],resets:0};
+  return {interface:1,reset(){log.resets++;},destroy(){},
+    set(next){log.sets.push({observer:next.observer,sun:next.sun,clouds:next.clouds&&[next.clouds.width,next.clouds.height]});}};
+}`;
+
+async function open(browser, api, time) {
+  const page = await browser.newPage({viewport:{width:390,height:844}});
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.protocol==='blob:') return route.continue();
+    if (url.origin==='https://earth.test')
+      return route.fulfill({path:path.join(__dirname,'../docs',url.pathname)});
+    if (url.href==='https://uwarring82.github.io/earth-twin/scope/earth-twin-scope.mjs')
+      return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:stub(api)});
+    return route.abort();
+  });
+  await page.clock.install({time:new Date(Date.parse(time)-10000)});
+  await page.clock.pauseAt(new Date(time));
+  await page.goto('https://earth.test/live.html');
+  return {page, errors};
+}
+
+async function checkTwin(browser) {
+  const {earthAt} = await import('../docs/live-geometry.mjs');
+  const {observerOf} = await import('../docs/live-twin.mjs');
+  const {page, errors} = await open(browser, 1, '2027-03-10T12:00:00Z');
+  await page.locator('#disk[data-globe=twin]').waitFor();
+
+  // Earth Twin receives the view from Eagle for the frame on the page.
+  const sent = async () => {
+    const expected = observerOf(earthAt(new Date(await page.getAttribute('#frame','datetime'))));
+    const {host, sets} = await page.evaluate(() => window.twin), last = sets.at(-1);
+    assert.equal(host,'disk');
+    for (const [part, keys] of [['observer',['lat','lon','roll']], ['sun',['lat','lon']]])
+      for (const key of keys) assert.ok(Math.abs(last[part][key]-expected[part][key])<1e-9, part+' '+key);
+    return last;
+  };
+  assert.equal((await sent()).clouds,null);
+  assert.equal(await page.locator('#image').evaluate(node => getComputedStyle(node).visibility),'hidden');
+  assert.equal(await page.locator('#disk canvas.twin').evaluate(node => getComputedStyle(node).visibility),'visible');
+  assert.equal(await page.isVisible('#placeholder'),false);
+  assert.match(await page.innerText('#telescope-hint'),/magnify.*From 4× terrain loads from other services/);
+  for (const part of ['#window','#whole','#tile-credit']) assert.equal(await page.isVisible(part),false,part);
+  assert.equal(await page.textContent('#twin-version'),' 0.13.0');
+  assert.match(await page.evaluate(() => window.twin.options.label),/Apollo 11 landing site.*zenith up/);
+
+  // A magnified window brings its readout, the credits of what is on screen and a way back.
+  const report = state => page.evaluate(state => window.twin.options.onchange(state),state);
+  await report({zoom:64,x:.1,y:.2,centre:{lat:47.99,lon:7.85},obliquity:.5,loading:false,clouds:0,contours:null,
+    relief:{source:'mapterhorn',level:12,spacing:38,height:278},sources:['etopo','mapterhorn','noaa']});
+  assert.deepEqual(await page.locator('#window span').allTextContents(),
+    ['64× at 47.99° N, 7.85° E','60° from vertical, terrain grid ≈ 38 m']);
+  assert.deepEqual(await page.locator('#tile-credit a').evaluateAll(links => links.map(a => [a.textContent,a.href])),
+    [['© Mapterhorn','https://mapterhorn.com/attribution/'],['NOAA NCEI DEM Global Mosaic','https://example.org/noaa']]);
+  assert.equal(await page.isVisible('#telescope-hint'),false);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  await page.click('#whole');
+  assert.equal(await page.evaluate(() => window.twin.resets),1);
+  await report({zoom:1,x:0,y:0,centre:{lat:0,lon:0},obliquity:1,loading:false,clouds:0,contours:null,relief:null,sources:['etopo']});
+  for (const part of ['#window','#whole','#tile-credit']) assert.equal(await page.isVisible(part),false,part);
+  assert.equal(await page.isVisible('#telescope-hint'),true);
+
+  // Each five-second frame goes to Earth Twin.
+  const before = await page.evaluate(() => window.twin.sets.length);
+  await page.clock.runFor(5000);
+  assert.ok(await page.evaluate(() => window.twin.sets.length) > before);
+  await sent();
+
+  // During the total eclipse of 2 August 2027 the page draws the Moon's shadow itself.
+  await page.clock.pauseAt(new Date('2027-08-02T10:07:00Z'));
+  await page.clock.runFor(1000);
+  await page.locator('#disk[data-globe=own]').waitFor();
+  assert.equal(await page.isVisible('#telescope'),false);
+  assert.equal(await page.locator('#image').evaluate(node => getComputedStyle(node).visibility),'visible');
+  assert.equal(await page.locator('#disk canvas.twin').evaluate(node => getComputedStyle(node).visibility),'hidden');
+  assert.ok(await page.evaluate(() => window.twin.resets) > 1);
+  await page.clock.pauseAt(new Date('2027-08-02T16:00:00Z'));
+  await page.clock.runFor(1000);
+  await page.locator('#disk[data-globe=twin]').waitFor();
+  assert.deepEqual(errors,[]);
+  await page.close();
+
+  // A module with another interface is left alone.
+  const other = await open(browser, 2, '2027-03-10T12:00:00Z');
+  await other.page.locator('#disk[data-twin=unavailable][data-globe=own]').waitFor();
+  assert.equal(await other.page.evaluate(() => window.twin),undefined);
+  assert.equal(await other.page.isVisible('#telescope'),false);
+  assert.deepEqual(other.errors,[]);
+  await other.page.close();
+}
+
 (async () => {
   const engine = process.env.BROWSER || 'chromium';
   const browser = await playwright[engine].launch({
@@ -208,6 +316,7 @@ async function check(browser) {
   });
   try {
     await check(browser);
+    await checkTwin(browser);
     console.log('Live Earth checks passed in '+engine+'.');
   } finally {
     await browser.close();
