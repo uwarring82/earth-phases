@@ -214,7 +214,12 @@ export const credits={etopo:{label:'NOAA ETOPO 2022',href:'https://example.org/e
 export async function create(host,options){
   const canvas=document.createElement('canvas');
   canvas.className='twin';
-  host.append(canvas);
+  const lines=document.createElement('canvas');
+  lines.className='lines';
+  for(const layer of [canvas,lines])
+    layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
+  lines.hidden=true;
+  host.append(canvas,lines);
   const log=window.twin={host:host.id,options,sets:[],resets:0};
   return {interface:1,reset(){log.resets++;},destroy(){},
     set(next){log.sets.push({observer:next.observer,sun:next.sun,clouds:next.clouds&&[next.clouds.width,next.clouds.height]});}};
@@ -265,6 +270,15 @@ async function checkTwin(browser) {
   assert.match(await page.evaluate(() => window.twin.options.label),/Apollo 11 landing site.*zenith up/);
 
   // A magnified window brings its readout, the credits of what is on screen and a way back.
+  // The module toggles hidden while retaining inline display:block and the old bitmap.
+  const lines = page.locator('#disk canvas.lines');
+  await lines.evaluate(node => { node.hidden=false; });
+  assert.equal(await lines.isVisible(),true);
+  for (const layer of ['.twin','.lines']) {
+    assert.equal(await page.locator('#disk '+layer).evaluate(node => getComputedStyle(node).clipPath),'circle(50%)');
+  }
+  await lines.evaluate(node => { node.hidden=true; });
+  assert.equal(await lines.isVisible(),false,'Zooming out must hide the previous contours');
   const report = state => page.evaluate(state => window.twin.options.onchange(state),state);
   await report({zoom:64,x:.1,y:.2,centre:{lat:47.99,lon:7.85},obliquity:.5,loading:false,clouds:0,contours:null,
     relief:{source:'mapterhorn',level:12,spacing:38,height:278},sources:['etopo','mapterhorn','noaa']});
