@@ -209,7 +209,10 @@ html[data-style]{
 }
 .live main>section{grid-area:2/2;max-width:560px;min-width:0}
 #disk{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1;border-radius:50%;background:#0b1525;box-shadow:0 6px 40px #08080b48,0 0 2px #cbd9e885}
-#image{display:block;width:100%;height:100%;border-radius:50%}
+#image{display:block;width:100%;height:100%}
+#disk canvas{border-radius:50%;clip-path:circle(50%)}
+/* Earth Twin keeps display:block inline even when it hides the contour layer. */
+#disk canvas[hidden]{display:none!important}
 /* Earth Twin adds its own canvases to the disc. Only one globe shows. */
 #disk[data-globe=twin] #image,#disk[data-globe=own] canvas:not(#image){visibility:hidden}
 #disk:has(canvas:focus-visible){outline:2px solid var(--accent);outline-offset:5px}
